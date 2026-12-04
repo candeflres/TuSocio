@@ -106,6 +106,9 @@ async def sync_orders(client: httpx.AsyncClient, store_id: str, headers: dict, d
                 continue
             customer = o.get("customer") or {}
             customer_id = str(customer.get("id")) if customer.get("id") else None
+            customer_name = customer.get("name")
+            customer_email = customer.get("email")
+            customer_phone = customer.get("phone")
             total = float(o.get("total") or 0)
             payment_status = o.get("payment_status")
             shipping_status = o.get("shipping_status")
@@ -123,6 +126,9 @@ async def sync_orders(client: httpx.AsyncClient, store_id: str, headers: dict, d
             )
 
             if existing:
+                existing.customer_name = customer_name
+                existing.customer_email = customer_email
+                existing.customer_phone = customer_phone
                 existing.total = total
                 existing.payment_status = payment_status
                 existing.shipping_status = shipping_status
@@ -143,6 +149,9 @@ async def sync_orders(client: httpx.AsyncClient, store_id: str, headers: dict, d
                     store_id=store_id,
                     tiendanube_order_id=tn_order_id,
                     customer_external_id=customer_id,
+                    customer_name=customer_name,
+                    customer_email=customer_email,
+                    customer_phone=customer_phone,
                     total=total,
                     payment_status=payment_status,
                     shipping_status=shipping_status,

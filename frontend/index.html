@@ -3,22 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TuSocio — Growth Assistant</title>
+    <title>TuSocio — Consejos simples para tu tienda</title>
     <style>
       :root {
-        --bg: #f6f7f9;
+        --bg: #f8fafc;
         --card: #ffffff;
-        --border: #e2e6ec;
-        --text: #1c2536;
-        --muted: #5f6c80;
-        --primary: #0059d5;
-        --primary-hover: #0047ab;
-        --bundle-bg: #eef4ff;
-        --bundle-text: #0059d5;
-        --vip-bg: #ecfdf3;
-        --vip-text: #067647;
-        --friction-bg: #fef3f2;
-        --friction-text: #b42318;
+        --border: #e5e7eb;
+        --text: #111827;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --soft: #eff6ff;
+        --bundle-bg: #eef2ff;
+        --bundle-text: #3730a3;
+        --vip-bg: #ecfdf5;
+        --vip-text: #065f46;
+        --friction-bg: #fff7ed;
+        --friction-text: #9a3412;
+        --shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       }
 
       * {
@@ -31,35 +33,39 @@
           -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background: var(--bg);
         color: var(--text);
-        padding: 24px;
+        padding: 28px 20px 60px;
+        line-height: 1.5;
       }
 
       .container {
-        max-width: 1040px;
+        max-width: 1060px;
         margin: 0 auto;
       }
 
-      header {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px 24px;
+      .hero {
+        background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 24px 28px;
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
+        gap: 18px;
+        box-shadow: var(--shadow);
         margin-bottom: 20px;
       }
 
-      .brand h1 {
-        font-size: 20px;
+      .hero h1 {
+        font-size: 22px;
         font-weight: 700;
+        color: #0f172a;
       }
-      .brand p {
-        font-size: 13px;
+      .hero p {
+        font-size: 14px;
         color: var(--muted);
         margin-top: 4px;
+        max-width: 540px;
       }
 
       .controls {
@@ -69,33 +75,42 @@
         align-items: center;
       }
       input {
-        padding: 9px 12px;
+        padding: 10px 12px;
         border: 1px solid var(--border);
-        border-radius: 8px;
+        border-radius: 10px;
         font-size: 14px;
-        width: 140px;
+        width: 120px;
+        background: #fff;
       }
 
-      button {
-        padding: 9px 14px;
-        border-radius: 8px;
+      button,
+      .btn-link {
+        padding: 10px 16px;
+        border-radius: 10px;
         border: 1px solid var(--border);
-        background: var(--card);
+        background: #ffffff;
         color: var(--text);
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
-        transition: 0.15s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
       }
-      button:hover {
-        background: #f0f2f5;
+      button:hover,
+      .btn-link:hover {
+        background: #f3f4f6;
       }
-      button.primary {
+      button.primary,
+      .btn-link.primary {
         background: var(--primary);
-        color: #fff;
+        color: #ffffff;
         border-color: var(--primary);
       }
-      button.primary:hover {
+      button.primary:hover,
+      .btn-link.primary:hover {
         background: var(--primary-hover);
       }
       button:disabled {
@@ -106,46 +121,93 @@
       .status-bar {
         font-size: 13px;
         color: var(--muted);
-        margin-bottom: 16px;
-        min-height: 20px;
+        margin-bottom: 20px;
+      }
+
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 20px;
+        box-shadow: var(--shadow);
+      }
+      .kpi-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .kpi-value {
+        font-size: 24px;
+        font-weight: 700;
+        margin-top: 4px;
+        color: #0f172a;
+      }
+      .kpi-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .section-header h2 {
+        font-size: 18px;
+        font-weight: 700;
       }
 
       .filters {
         display: flex;
         gap: 8px;
-        margin-bottom: 18px;
         flex-wrap: wrap;
       }
+      .filter-btn {
+        padding: 7px 13px;
+        font-size: 13px;
+        border-radius: 999px;
+      }
       .filter-btn.active {
-        background: var(--text);
-        color: #fff;
-        border-color: var(--text);
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
       }
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
         gap: 16px;
+        margin-bottom: 34px;
       }
 
       .card {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 18px;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: var(--shadow);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 12px;
+        gap: 14px;
       }
 
       .badge {
         display: inline-block;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
-        text-transform: uppercase;
-        padding: 4px 8px;
-        border-radius: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
         width: fit-content;
       }
       .badge.bundle {
@@ -163,28 +225,61 @@
 
       .card h3 {
         font-size: 16px;
-        line-height: 1.35;
+        font-weight: 700;
+        color: #0f172a;
+        margin-top: 10px;
       }
       .card p {
         font-size: 14px;
-        color: var(--muted);
-        line-height: 1.5;
+        color: #4b5563;
+        margin-top: 8px;
       }
-      .metric {
+
+      .metric-pill {
         font-size: 12px;
         font-weight: 600;
-        color: var(--text);
-        background: var(--bg);
-        padding: 6px 10px;
-        border-radius: 6px;
+        color: #1e3a8a;
+        background: var(--soft);
+        padding: 7px 12px;
+        border-radius: 8px;
         width: fit-content;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      tr:last-child td {
+        border-bottom: none;
       }
 
       .empty {
         background: var(--card);
         border: 1px dashed var(--border);
-        border-radius: 12px;
-        padding: 36px;
+        border-radius: 14px;
+        padding: 32px;
         text-align: center;
         color: var(--muted);
         grid-column: 1 / -1;
@@ -193,61 +288,100 @@
   </head>
   <body>
     <div class="container">
-      <header>
-        <div class="brand">
-          <h1>TuSocio · Growth Assistant</h1>
+      <section class="hero">
+        <div>
+          <h1>TuSocio · Ideas simples para hacer crecer tu tienda</h1>
           <p>
-            Recomendaciones accionables basadas en tus ventas reales de
-            Tiendanube
+            Descubrí qué productos conviene ofrecer juntos, qué pedidos podés
+            destrabar y quiénes son tus mejores clientes.
           </p>
         </div>
         <div class="controls">
-          <input id="storeIdInput" type="text" placeholder="Store ID" />
-          <button id="btnSync" onclick="syncStore()">
-            1. Sincronizar tienda
-          </button>
+          <input id="storeIdInput" type="text" placeholder="ID Tienda" />
+          <button id="btnSync" onclick="syncStore()">Actualizar ventas</button>
           <button id="btnGenerate" class="primary" onclick="generateInsights()">
-            2. Generar insights
+            Actualizar consejos
           </button>
         </div>
-      </header>
+      </section>
 
       <div id="statusBar" class="status-bar">
-        Listo para consultar insights.
+        Cargando información de tu tienda...
       </div>
 
-      <div class="filters">
-        <button
-          class="filter-btn active"
-          data-type="all"
-          onclick="setFilter('all', this)"
-        >
-          Todos
-        </button>
-        <button
-          class="filter-btn"
-          data-type="bundle"
-          onclick="setFilter('bundle', this)"
-        >
-          Combos (Bundle)
-        </button>
-        <button
-          class="filter-btn"
-          data-type="vip"
-          onclick="setFilter('vip', this)"
-        >
-          Clientes VIP
-        </button>
-        <button
-          class="filter-btn"
-          data-type="friction"
-          onclick="setFilter('friction', this)"
-        >
-          Fricción
-        </button>
+      <section class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Consejos listos para aplicar</div>
+          <div id="kpiInsights" class="kpi-value">0</div>
+          <div class="kpi-sub">Acciones sugeridas hoy</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Clientes registrados</div>
+          <div id="kpiCustomers" class="kpi-value">0</div>
+          <div class="kpi-sub">Compradores con datos</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total acumulado en pedidos</div>
+          <div id="kpiRevenue" class="kpi-value">$0</div>
+          <div class="kpi-sub">Órdenes sincronizadas</div>
+        </div>
+      </section>
+
+      <div class="section-header">
+        <h2>Qué te conviene hacer hoy</h2>
+        <div class="filters">
+          <button class="filter-btn active" onclick="setFilter('all', this)">
+            Todos
+          </button>
+          <button class="filter-btn" onclick="setFilter('bundle', this)">
+            Combos sugeridos
+          </button>
+          <button class="filter-btn" onclick="setFilter('vip', this)">
+            Fidelizar clientes
+          </button>
+          <button class="filter-btn" onclick="setFilter('friction', this)">
+            Pedidos por destrabar
+          </button>
+        </div>
       </div>
 
       <div id="insightsGrid" class="grid"></div>
+
+      <section class="panel">
+        <div class="section-header" style="margin-bottom: 4px">
+          <div>
+            <h2>Tus mejores clientes</h2>
+            <p style="font-size: 13px; color: var(--muted); margin-top: 2px">
+              Bajá el CSV con nombre, teléfono y mail para mandarles una promo o
+              novedad cuando quieras.
+            </p>
+          </div>
+          <a id="btnExportCsv" class="btn-link primary" href="#"
+            >Descargar CSV</a
+          >
+        </div>
+
+        <div style="overflow-x: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Compras</th>
+                <th>Total gastado</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody">
+              <tr>
+                <td colspan="5" style="color: var(--muted)">
+                  Cargando clientes...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
     <script>
@@ -259,30 +393,18 @@
       let allInsights = [];
       let currentFilter = "all";
 
-      function escapeHtml(value) {
-        return String(value ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function safeBadgeClass(type) {
-        if (type === "bundle" || type === "vip" || type === "friction") {
-          return type;
-        }
-        return "bundle";
+      function getStoreId() {
+        return document.getElementById("storeIdInput").value.trim();
       }
 
       function setStatus(msg) {
         document.getElementById("statusBar").textContent = msg;
       }
 
-      function getStoreId() {
-        return encodeURIComponent(
-          document.getElementById("storeIdInput").value.trim(),
-        );
+      function updateCsvLink() {
+        const storeId = getStoreId();
+        document.getElementById("btnExportCsv").href =
+          `/customers/${storeId}/export.csv`;
       }
 
       function setFilter(type, btn) {
@@ -294,11 +416,11 @@
         renderInsights();
       }
 
-      function labelForType(type) {
-        if (type === "bundle") return "Combo sugerido";
-        if (type === "vip") return "Cliente VIP";
-        if (type === "friction") return "Punto de fricción";
-        return type;
+      function badgeLabel(type) {
+        if (type === "bundle") return "Idea de combo";
+        if (type === "vip") return "Tus mejores clientes";
+        if (type === "friction") return "Atención rápida";
+        return "Sugerencia";
       }
 
       function renderInsights() {
@@ -309,7 +431,7 @@
             : allInsights.filter((i) => i.insight_type === currentFilter);
 
         if (!filtered.length) {
-          grid.innerHTML = `<div class="empty">No hay insights para mostrar con este filtro. Hacé clic en <strong>Generar insights</strong>.</div>`;
+          grid.innerHTML = `<div class="empty">No hay consejos en este filtro todavía. Tocá <strong>Actualizar consejos</strong> para generarlos.</div>`;
           return;
         }
 
@@ -318,33 +440,74 @@
             (item) => `
         <article class="card">
           <div>
-            <span class="badge ${safeBadgeClass(item.insight_type)}">${escapeHtml(labelForType(item.insight_type))}</span>
-            <h3 style="margin-top: 10px;">${escapeHtml(item.title)}</h3>
-            <p style="margin-top: 8px;">${escapeHtml(item.description)}</p>
+            <span class="badge ${item.insight_type}">${badgeLabel(item.insight_type)}</span>
+            <h3>${item.title}</h3>
+            <p>${item.description}</p>
           </div>
-          ${item.metric_value ? `<div class="metric">${escapeHtml(item.metric_value)}</div>` : ""}
+          ${item.metric_value ? `<div class="metric-pill">${item.metric_value}</div>` : ""}
         </article>
       `,
           )
           .join("");
       }
 
-      async function loadInsights() {
+      function renderCustomers(customers) {
+        const tbody = document.getElementById("customersTableBody");
+        if (!customers.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Aún no hay clientes sincronizados.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = customers
+          .slice(0, 10)
+          .map(
+            (c) => `
+        <tr>
+          <td><strong>${c.name || "Cliente sin nombre"}</strong></td>
+          <td>${c.phone || "—"}</td>
+          <td>${c.email || "—"}</td>
+          <td>${c.orders_count}</td>
+          <td>$${Number(c.total_spent || 0).toLocaleString("es-AR")}</td>
+        </tr>
+      `,
+          )
+          .join("");
+      }
+
+      async function loadDashboard() {
         const storeId = getStoreId();
         if (!storeId) return;
-        setStatus(
-          `Cargando insights de la tienda ${decodeURIComponent(storeId)}...`,
-        );
+        updateCsvLink();
+        setStatus(`Mostrando información de la tienda ${storeId}`);
+
         try {
-          const res = await fetch(`/insights/${storeId}`);
-          const data = await res.json();
-          allInsights = data.insights || [];
-          renderInsights();
-          setStatus(
-            `Mostrando ${allInsights.length} insight(s) para la tienda ${decodeURIComponent(storeId)}.`,
+          const [insRes, custRes] = await Promise.all([
+            fetch(`/insights/${storeId}`),
+            fetch(`/customers/${storeId}/top`),
+          ]);
+          const insData = await insRes.json();
+          const custData = await custRes.json();
+
+          allInsights = insData.insights || [];
+          const customers = custData.customers || [];
+
+          const totalRevenue = customers.reduce(
+            (acc, c) => acc + Number(c.total_spent || 0),
+            0,
           );
+          document.getElementById("kpiInsights").textContent =
+            allInsights.length;
+          document.getElementById("kpiCustomers").textContent =
+            customers.length;
+          document.getElementById("kpiRevenue").textContent =
+            `$${totalRevenue.toLocaleString("es-AR")}`;
+
+          renderInsights();
+          renderCustomers(customers);
         } catch (err) {
-          setStatus("Error al cargar insights desde el backend.");
+          setStatus(
+            "No se pudo conectar con el servidor. Revisá que FastAPI esté corriendo.",
+          );
         }
       }
 
@@ -352,16 +515,15 @@
         const storeId = getStoreId();
         const btn = document.getElementById("btnSync");
         btn.disabled = true;
-        setStatus(
-          `Sincronizando productos y órdenes de ${decodeURIComponent(storeId)}...`,
-        );
+        setStatus("Trayendo tus últimas ventas desde Tiendanube...");
         try {
           const res = await fetch(`/sync/${storeId}`, { method: "POST" });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "Error al sincronizar");
+          if (!res.ok) throw new Error(data.detail || "No se pudo actualizar");
           setStatus(
-            `Sincronización completa: ${data.products_synced} productos y ${data.orders_synced} órdenes.`,
+            `Ventas actualizadas: ${data.products_synced} productos y ${data.orders_synced} pedidos.`,
           );
+          await loadDashboard();
         } catch (err) {
           setStatus(`Error: ${err.message}`);
         } finally {
@@ -373,21 +535,20 @@
         const storeId = getStoreId();
         const btn = document.getElementById("btnGenerate");
         btn.disabled = true;
-        setStatus(
-          `Calculando nuevos insights para ${decodeURIComponent(storeId)}...`,
-        );
+        setStatus("Analizando tus ventas para armar nuevos consejos...");
         try {
           const res = await fetch(`/insights/${storeId}/generate`, {
             method: "POST",
           });
           const data = await res.json();
           if (!res.ok)
-            throw new Error(data.detail || "Error generando insights");
-          allInsights = data.insights || [];
-          renderInsights();
+            throw new Error(
+              data.detail || "No se pudieron generar los consejos",
+            );
           setStatus(
-            `¡Listo! Se generaron ${data.insights_generated} insight(s).`,
+            `Listo: tenés ${data.insights_generated} consejo(s) actualizado(s).`,
           );
+          await loadDashboard();
         } catch (err) {
           setStatus(`Error: ${err.message}`);
         } finally {
@@ -395,7 +556,7 @@
         }
       }
 
-      loadInsights();
+      loadDashboard();
     </script>
   </body>
 </html>

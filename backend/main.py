@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+import csv
+import io
+from fastapi.responses import FileResponse, StreamingResponse
 import httpx
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.responses import FileResponse
@@ -160,3 +163,39 @@ def serve_frontend():
     if not FRONTEND_PATH.is_file():
         raise HTTPException(status_code=404, detail="Frontend no encontrado")
     return FileResponse(FRONTEND_PATH)
+
+@app.get("/customers/{store_id}/top")
+def get_top_customers(store_id: str, db: Session = Depends(get_db)):
+    customers = analytics.get_top_customers_summary(store_id, db)
+    return {
+        "store_id": store_id,
+        "count": len(customers),
+        "customers": customers,
+    }
+
+
+@app.get("/customers/{store_id}/export.csv")
+def export_customers_csv(store_id: str, db: Session = Depends(get_db)):
+    customers = analytics.get_top_customers_summary(store_id, db)
+
+    buffer = io.StringIO()
+    buffer.write("\ufeff")
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(["Nombre", "Telefono", "Email", "Cantidad_Compras", "Total_Gastado"])
+
+    for c in customers:
+        writer.writerow([
+            c["name"],
+            c["phone"],
+            c["email"],
+            c["orders_count"],
+            f"{c['total_spent']:.2f}",
+        ])
+
+    buffer.seek(0)
+    filename = f"mejores_clientes_{store_id}.csv"
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

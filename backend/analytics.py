@@ -11,7 +11,9 @@ def _utc_now_naive() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def _generate_bundle_insights(store_id: str, orders: list[models.Order], items: list[models.OrderItem]) -> list[models.Insight]:
+def _generate_bundle_insights(
+    store_id: str, orders: list[models.Order], items: list[models.OrderItem]
+) -> list[models.Insight]:
     if not items:
         return []
 
@@ -33,26 +35,39 @@ def _generate_bundle_insights(store_id: str, orders: list[models.Order], items: 
         freq_items = apriori(df_basket, min_support=0.25, use_colnames=True)
         if not freq_items.empty:
             rules = association_rules(freq_items, metric="lift", min_threshold=1.0)
-            if not rules.empty:
-                rules = rules.sort_values(by=["lift", "confidence"], ascending=False).head(3)
-                for _, row in rules.iterrows():
-                    ants = ", ".join(sorted(list(row["antecedents"])))
-                    cons = ", ".join(sorted(list(row["consequents"])))
-                    conf_pct = round(float(row["confidence"]) * 100, 1)
-                    lift_val = round(float(row["lift"]), 2)
-                    insights.append(
-                        models.Insight(
-                            store_id=store_id,
-                            insight_type="bundle",
-                            title=f"Combo sugerido: {ants} + {cons}",
-                            description=(
-                                f"En el {conf_pct}% de las compras múltiples que incluyen {ants}, "
-                                f"también llevan {cons} ({lift_val}x más probable que el promedio). "
-                                f"Ideal para armar un combo o promoción cruzada en el carrito."
-                            ),
-                            metric_value=f"{conf_pct}% coincidencia · {lift_val}x afinidad",
-                        )
+            simple_rules = rules[
+                (rules["antecedents"].apply(len) == 1)
+                & (rules["consequents"].apply(len) == 1)
+            ]
+            target_rules = simple_rules if not simple_rules.empty else rules
+            target_rules = target_rules.sort_values(
+                by=["confidence", "lift"], ascending=False
+            ).head(3)
+
+            seen_pairs: set[frozenset[str]] = set()
+            for _, row in target_rules.iterrows():
+                ants = ", ".join(sorted(list(row["antecedents"])))
+                cons = ", ".join(sorted(list(row["consequents"])))
+                pair_key = frozenset([ants, cons])
+                if pair_key in seen_pairs:
+                    continue
+                seen_pairs.add(pair_key)
+
+                conf_pct = round(float(row["confidence"]) * 100)
+                insights.append(
+                    models.Insight(
+                        store_id=store_id,
+                        insight_type="bundle",
+                        title=f"Armá un combo: {ants} + {cons}",
+                        description=(
+                            f"En el {conf_pct}% de las compras con varios productos que llevan {ants}, "
+                            f"también eligen {cons}. Qué podés hacer hoy: ofrecelos juntos como pack "
+                            f"o sugerí {cons} por mensaje cuando te consulten por {ants}."
+                        ),
+                        metric_value=f"Se llevan juntos en el {conf_pct}% de estos pedidos",
                     )
+                )
+            if insights:
                 return insights
     except Exception:
         pass
@@ -63,17 +78,17 @@ def _generate_bundle_insights(store_id: str, orders: list[models.Order], items: 
             pair_counts[pair] += 1
 
     for (p1, p2), count in pair_counts.most_common(2):
-        pct = round((count / max(len(orders), 1)) * 100, 1)
         insights.append(
             models.Insight(
                 store_id=store_id,
                 insight_type="bundle",
-                title=f"Dupla recurrente: {p1} + {p2}",
+                title=f"Armá un combo: {p1} + {p2}",
                 description=(
-                    f"Estos dos productos coincidieron en {count} órdenes "
-                    f"({pct}% del total de pedidos). Probá ofrecerlos juntos con envío o descuento."
+                    f"Estos dos productos ya salieron juntos en {count} pedido(s). "
+                    f"Qué podés hacer hoy: armá un pack promocional simple para tus redes "
+                    f"o recomendalos juntos para aumentar el ticket de cada compra."
                 ),
-                metric_value=f"{count} órdenes ({pct}%)",
+                metric_value=f"Comprados juntos {count} vez/veces",
             )
         )
 
@@ -81,56 +96,47 @@ def _generate_bundle_insights(store_id: str, orders: list[models.Order], items: 
 
 
 def _generate_vip_insights(store_id: str, orders: list[models.Order]) -> list[models.Insight]:
-    valid_orders = [o for o in orders if o.customer_external_id]
+    valid_orders = [
+        o for o in orders if o.customer_external_id or o.customer_email or o.customer_name
+    ]
     if not valid_orders:
         return []
 
-    now = _utc_now_naive()
     rows = [
         {
-            "customer_id": str(o.customer_external_id),
+            "customer_key": str(o.customer_external_id or o.customer_email or o.customer_name),
             "total": float(o.total or 0),
-            "created_at": o.created_at_tn or now,
         }
         for o in valid_orders
     ]
     df = pd.DataFrame(rows)
-
-    rfm = (
-        df.groupby("customer_id", as_index=False)
-        .agg(
-            frequency=("total", "count"),
-            monetary=("total", "sum"),
-            last_order=("created_at", "max"),
-        )
+    grouped = (
+        df.groupby("customer_key", as_index=False)
+        .agg(compras=("total", "count"), gastado=("total", "sum"))
+        .sort_values(by=["gastado", "compras"], ascending=False)
     )
-    rfm["recency_days"] = rfm["last_order"].apply(lambda dt: max((now - dt).days, 0))
-    rfm = rfm.sort_values(by=["monetary", "frequency"], ascending=False).head(3)
 
-    insights: list[models.Insight] = []
-    for _, row in rfm.iterrows():
-        freq = int(row["frequency"])
-        mon = float(row["monetary"])
-        rec = int(row["recency_days"])
-        cid = row["customer_id"]
+    recurrentes = grouped[grouped["compras"] >= 2]
+    total_clientes = len(grouped)
+    top_n = min(5, total_clientes)
+    top_clientes = grouped.head(top_n)
+    gasto_top = float(top_clientes["gastado"].sum())
+    gasto_total = float(grouped["gastado"].sum())
+    share_pct = round((gasto_top / gasto_total) * 100) if gasto_total > 0 else 0
 
-        if freq >= 2 or mon >= 50000:
-            compra_txt = "1 compra" if freq == 1 else f"{freq} compras"
-            rec_txt = "última compra hoy" if rec == 0 else f"última compra hace {rec} día{'s' if rec != 1 else ''}"
-            insights.append(
-                models.Insight(
-                    store_id=store_id,
-                    insight_type="vip",
-                    title=f"Cliente destacado #{cid}",
-                    description=(
-                        f"Acumula {freq} compra(s) por un total de ${mon:,.2f} "
-                        f"({rec_txt}). Buen candidato para beneficios VIP o recompra."
-                    ),
-                    metric_value=f"{compra_txt} · ${mon:,.0f} · {rec_txt}",
-                )
-            )
-
-    return insights
+    return [
+        models.Insight(
+            store_id=store_id,
+            insight_type="vip",
+            title=f"Tus {top_n} mejores clientes concentran el {share_pct}% de tus ventas",
+            description=(
+                f"Tenés {total_clientes} cliente(s) registrados y {len(recurrentes)} ya volvieron a comprarte. "
+                f"Qué podés hacer hoy: descargá el CSV de clientes más abajo y escribíles con un beneficio "
+                f"especial o aviso de novedades para que vuelvan a comprar."
+            ),
+            metric_value=f"Top {top_n} clientes · ${gasto_top:,.0f} acumulados",
+        )
+    ]
 
 
 def _generate_friction_insights(store_id: str, orders: list[models.Order]) -> list[models.Insight]:
@@ -142,55 +148,63 @@ def _generate_friction_insights(store_id: str, orders: list[models.Order]) -> li
 
     insights: list[models.Insight] = []
     if unpaid:
-        unpaid_pct = round((len(unpaid) / total_orders) * 100, 1)
+        unpaid_pct = round((len(unpaid) / total_orders) * 100)
         insights.append(
             models.Insight(
                 store_id=store_id,
                 insight_type="friction",
-                title="Órdenes sin confirmar pago",
+                title=f"Tenés {len(unpaid)} pedido(s) esperando confirmación de pago",
                 description=(
-                    f"Hay {len(unpaid)} de {total_orders} órdenes ({unpaid_pct}%) con estado de pago "
-                    f"distinto a pagado. Revisá medios de pago o recordatorios de checkout."
+                    f"Representan el {unpaid_pct}% de tus pedidos y todavía figuran sin pagar. "
+                    f"Qué podés hacer hoy: mandá un mensaje amable por WhatsApp o correo para saber "
+                    f"si tuvieron algún problema al pagar y ayudarlos a cerrar el pedido."
                 ),
-                metric_value=f"{len(unpaid)}/{total_orders} ({unpaid_pct}%)",
-            )
-        )
-
-    df = pd.DataFrame(
-        [
-            {
-                "payment_method": o.payment_method or "No especificado",
-                "is_unpaid": (o.payment_status or "").lower() not in {"paid", "approved"},
-            }
-            for o in orders
-        ]
-    )
-    by_method = (
-        df.groupby("payment_method", as_index=False)
-        .agg(total=("is_unpaid", "count"), unpaid_count=("is_unpaid", "sum"))
-    )
-    by_method["unpaid_rate"] = by_method["unpaid_count"] / by_method["total"]
-    worst = by_method[by_method["unpaid_count"] > 0].sort_values(
-        by=["unpaid_rate", "unpaid_count"], ascending=False
-    )
-
-    if not worst.empty:
-        top_row = worst.iloc[0]
-        rate_pct = round(float(top_row["unpaid_rate"]) * 100, 1)
-        insights.append(
-            models.Insight(
-                store_id=store_id,
-                insight_type="friction",
-                title=f"Fricción en medio de pago: {top_row['payment_method']}",
-                description=(
-                    f"{int(top_row['unpaid_count'])} de {int(top_row['total'])} órdenes con "
-                    f"{top_row['payment_method']} ({rate_pct}%) quedaron sin pagar."
-                ),
-                metric_value=f"{rate_pct}% sin pagar",
+                metric_value=f"{len(unpaid)} de {total_orders} pedidos sin pagar",
             )
         )
 
     return insights
+
+
+def get_top_customers_summary(store_id: str, db: Session) -> list[dict]:
+    orders = db.query(models.Order).filter(models.Order.store_id == store_id).all()
+    if not orders:
+        return []
+
+    customers: dict[str, dict] = {}
+    for o in orders:
+        key = str(o.customer_external_id or o.customer_email or o.customer_name or o.id)
+        entry = customers.setdefault(
+            key,
+            {
+                "customer_id": key,
+                "name": o.customer_name or "Cliente sin nombre",
+                "email": o.customer_email or "",
+                "phone": o.customer_phone or "",
+                "orders_count": 0,
+                "total_spent": 0.0,
+                "last_order_at": o.created_at_tn,
+            },
+        )
+        if o.customer_name:
+            entry["name"] = o.customer_name
+        if o.customer_email:
+            entry["email"] = o.customer_email
+        if o.customer_phone:
+            entry["phone"] = o.customer_phone
+
+        entry["orders_count"] += 1
+        entry["total_spent"] += float(o.total or 0)
+        if o.created_at_tn and (
+            not entry["last_order_at"] or o.created_at_tn > entry["last_order_at"]
+        ):
+            entry["last_order_at"] = o.created_at_tn
+
+    return sorted(
+        customers.values(),
+        key=lambda c: (c["total_spent"], c["orders_count"]),
+        reverse=True,
+    )
 
 
 def generate_store_insights(store_id: str, db: Session) -> list[models.Insight]:
