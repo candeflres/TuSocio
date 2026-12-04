@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuSocio — Growth Assistant</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --border: #e2e6ec;
+        --text: #1c2536;
+        --muted: #5f6c80;
+        --primary: #0059d5;
+        --primary-hover: #0047ab;
+        --bundle-bg: #eef4ff;
+        --bundle-text: #0059d5;
+        --vip-bg: #ecfdf3;
+        --vip-text: #067647;
+        --friction-bg: #fef3f2;
+        --friction-text: #b42318;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 24px;
+      }
+
+      .container {
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+
+      header {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .brand h1 {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .brand p {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      input {
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        width: 140px;
+      }
+
+      button {
+        padding: 9px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      button:hover {
+        background: #f0f2f5;
+      }
+      button.primary {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+      button.primary:hover {
+        background: var(--primary-hover);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .status-bar {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 16px;
+        min-height: 20px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .filter-btn.active {
+        background: var(--text);
+        color: #fff;
+        border-color: var(--text);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        border-radius: 6px;
+        width: fit-content;
+      }
+      .badge.bundle {
+        background: var(--bundle-bg);
+        color: var(--bundle-text);
+      }
+      .badge.vip {
+        background: var(--vip-bg);
+        color: var(--vip-text);
+      }
+      .badge.friction {
+        background: var(--friction-bg);
+        color: var(--friction-text);
+      }
+
+      .card h3 {
+        font-size: 16px;
+        line-height: 1.35;
+      }
+      .card p {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .metric {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--bg);
+        padding: 6px 10px;
+        border-radius: 6px;
+        width: fit-content;
+      }
+
+      .empty {
+        background: var(--card);
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        padding: 36px;
+        text-align: center;
+        color: var(--muted);
+        grid-column: 1 / -1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="brand">
+          <h1>TuSocio · Growth Assistant</h1>
+          <p>
+            Recomendaciones accionables basadas en tus ventas reales de
+            Tiendanube
+          </p>
+        </div>
+        <div class="controls">
+          <input id="storeIdInput" type="text" placeholder="Store ID" />
+          <button id="btnSync" onclick="syncStore()">
+            1. Sincronizar tienda
+          </button>
+          <button id="btnGenerate" class="primary" onclick="generateInsights()">
+            2. Generar insights
+          </button>
+        </div>
+      </header>
+
+      <div id="statusBar" class="status-bar">
+        Listo para consultar insights.
+      </div>
+
+      <div class="filters">
+        <button
+          class="filter-btn active"
+          data-type="all"
+          onclick="setFilter('all', this)"
+        >
+          Todos
+        </button>
+        <button
+          class="filter-btn"
+          data-type="bundle"
+          onclick="setFilter('bundle', this)"
+        >
+          Combos (Bundle)
+        </button>
+        <button
+          class="filter-btn"
+          data-type="vip"
+          onclick="setFilter('vip', this)"
+        >
+          Clientes VIP
+        </button>
+        <button
+          class="filter-btn"
+          data-type="friction"
+          onclick="setFilter('friction', this)"
+        >
+          Fricción
+        </button>
+      </div>
+
+      <div id="insightsGrid" class="grid"></div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const initialStoreId =
+        params.get("store_id") || params.get("id") || "8562335";
+      document.getElementById("storeIdInput").value = initialStoreId;
+
+      let allInsights = [];
+      let currentFilter = "all";
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeBadgeClass(type) {
+        if (type === "bundle" || type === "vip" || type === "friction") {
+          return type;
+        }
+        return "bundle";
+      }
+
+      function setStatus(msg) {
+        document.getElementById("statusBar").textContent = msg;
+      }
+
+      function getStoreId() {
+        return encodeURIComponent(
+          document.getElementById("storeIdInput").value.trim(),
+        );
+      }
+
+      function setFilter(type, btn) {
+        currentFilter = type;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderInsights();
+      }
+
+      function labelForType(type) {
+        if (type === "bundle") return "Combo sugerido";
+        if (type === "vip") return "Cliente VIP";
+        if (type === "friction") return "Punto de fricción";
+        return type;
+      }
+
+      function renderInsights() {
+        const grid = document.getElementById("insightsGrid");
+        const filtered =
+          currentFilter === "all"
+            ? allInsights
+            : allInsights.filter((i) => i.insight_type === currentFilter);
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty">No hay insights para mostrar con este filtro. Hacé clic en <strong>Generar insights</strong>.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (item) => `
+        <article class="card">
+          <div>
+            <span class="badge ${safeBadgeClass(item.insight_type)}">${escapeHtml(labelForType(item.insight_type))}</span>
+            <h3 style="margin-top: 10px;">${escapeHtml(item.title)}</h3>
+            <p style="margin-top: 8px;">${escapeHtml(item.description)}</p>
+          </div>
+          ${item.metric_value ? `<div class="metric">${escapeHtml(item.metric_value)}</div>` : ""}
+        </article>
+      `,
+          )
+          .join("");
+      }
+
+      async function loadInsights() {
+        const storeId = getStoreId();
+        if (!storeId) return;
+        setStatus(
+          `Cargando insights de la tienda ${decodeURIComponent(storeId)}...`,
+        );
+        try {
+          const res = await fetch(`/insights/${storeId}`);
+          const data = await res.json();
+          allInsights = data.insights || [];
+          renderInsights();
+          setStatus(
+            `Mostrando ${allInsights.length} insight(s) para la tienda ${decodeURIComponent(storeId)}.`,
+          );
+        } catch (err) {
+          setStatus("Error al cargar insights desde el backend.");
+        }
+      }
+
+      async function syncStore() {
+        const storeId = getStoreId();
+        const btn = document.getElementById("btnSync");
+        btn.disabled = true;
+        setStatus(
+          `Sincronizando productos y órdenes de ${decodeURIComponent(storeId)}...`,
+        );
+        try {
+          const res = await fetch(`/sync/${storeId}`, { method: "POST" });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Error al sincronizar");
+          setStatus(
+            `Sincronización completa: ${data.products_synced} productos y ${data.orders_synced} órdenes.`,
+          );
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function generateInsights() {
+        const storeId = getStoreId();
+        const btn = document.getElementById("btnGenerate");
+        btn.disabled = true;
+        setStatus(
+          `Calculando nuevos insights para ${decodeURIComponent(storeId)}...`,
+        );
+        try {
+          const res = await fetch(`/insights/${storeId}/generate`, {
+            method: "POST",
+          });
+          const data = await res.json();
+          if (!res.ok)
+            throw new Error(data.detail || "Error generando insights");
+          allInsights = data.insights || [];
+          renderInsights();
+          setStatus(
+            `¡Listo! Se generaron ${data.insights_generated} insight(s).`,
+          );
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      loadInsights();
+    </script>
+  </body>
+</html>

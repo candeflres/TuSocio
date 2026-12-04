@@ -1,0 +1,99 @@
+{
+  "products": [
+    {
+      "name": { "es": "Remera Básica Algodón" },
+      "description": { "es": "Remera unisex de algodón peinado" },
+      "variants": [
+        {
+          "price": "18500.00",
+          "stock": 30,
+          "sku": "REM-BAS-001"
+        }
+      ]
+    },
+    {
+      "name": { "es": "Pantalón Cargo Gabardina" },
+      "description": { "es": "Pantalón cargo con bolsillos laterales" },
+      "variants": [
+        {
+          "price": "39000.00",
+          "stock": 20,
+          "sku": "PAN-CAR-002"
+        }
+      ]
+    },
+    {
+      "name": { "es": "Gorra Clásica Bordada" },
+      "description": { "es": "Gorra de sarga regulable" },
+      "variants": [
+        {
+          "price": "14000.00",
+          "stock": 25,
+          "sku": "GOR-CLA-003"
+        }
+      ]
+    },
+    {
+      "name": { "es": "Buzo Hoodie Oversize" },
+      "description": { "es": "Buzo con capucha frizado" },
+      "variants": [
+        {
+          "price": "45000.00",
+          "stock": 15,
+          "sku": "BUZ-HOO-004"
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "customer": {
+        "name": "Camila Sosa",
+        "email": "camila.demo@ejemplo.com"
+      },
+      "currency": "ARS",
+      "payment_status": "paid",
+      "products": [
+        { "sku": "REM-BAS-001", "quantity": 1 },
+        { "sku": "PAN-CAR-002", "quantity": 1 }
+      ]
+    },
+    {
+      "customer": {
+        "name": "Camila Sosa",
+        "email": "camila.demo@ejemplo.com"
+      },
+      "currency": "ARS",
+      "payment_status": "paid",
+      "products": [
+        { "sku": "REM-BAS-001", "quantity": 2 },
+        { "sku": "GOR-CLA-003", "quantity": 1 }
+      ]
+    },
+    {
+      "customer": {
+        "name": "Lucas Pérez",
+        "email": "lucas.demo@ejemplo.com"
+      },
+      "currency": "ARS",
+      "payment_status": "paid",
+      "products": [
+        { "sku": "PAN-CAR-002", "quantity": 1 },
+        { "sku": "BUZ-HOO-004", "quantity": 1 }
+      ]
+    },
+    {
+      "customer": {
+        "name": "Valentina Gómez",
+        "email": "vale.demo@ejemplo.com"
+      },
+      "currency": "ARS",
+      "payment_status": "paid",
+      "products": [
+        { "sku": "REM-BAS-001", "quantity": 1 },
+        { "sku": "PAN-CAR-002", "quantity": 1 },
+        { "sku": "GOR-CLA-003", "quantity": 1 }
+      ]
+    }
+  ]
+}
