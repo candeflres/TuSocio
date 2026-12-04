@@ -26,6 +26,7 @@ class Product(Base):
     tiendanube_product_id = Column(String, index=True, nullable=False)
     name = Column(String, nullable=False)
     price = Column(Numeric(12, 2), nullable=True)
+    image_url = Column(String, nullable=True)
     updated_at = Column(DateTime, default=_utc_now_naive, onupdate=_utc_now_naive)
 
 

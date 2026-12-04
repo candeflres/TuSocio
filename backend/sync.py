@@ -52,7 +52,9 @@ async def sync_products(client: httpx.AsyncClient, store_id: str, headers: dict,
                 continue
             name = _extract_name(item.get("name"))
             variants = item.get("variants") or []
+            images = item.get("images") or []
             price = float(variants[0].get("price", 0)) if variants else 0.0
+            image_url = images[0].get("src") if images and isinstance(images[0], dict) else None
 
             existing = (
                 db.query(models.Product)
@@ -65,6 +67,7 @@ async def sync_products(client: httpx.AsyncClient, store_id: str, headers: dict,
             if existing:
                 existing.name = name
                 existing.price = price
+                existing.image_url = image_url
             else:
                 db.add(
                     models.Product(
@@ -72,6 +75,7 @@ async def sync_products(client: httpx.AsyncClient, store_id: str, headers: dict,
                         tiendanube_product_id=tn_prod_id,
                         name=name,
                         price=price,
+                        image_url=image_url,
                     )
                 )
             synced_count += 1

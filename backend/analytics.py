@@ -5,7 +5,7 @@ import pandas as pd
 from mlxtend.frequent_patterns import apriori, association_rules
 from sqlalchemy.orm import Session
 import models
-
+from datetime import datetime, timedelta, timezone
 
 def _utc_now_naive() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
@@ -218,9 +218,13 @@ def generate_store_insights(store_id: str, db: Session) -> list[models.Insight]:
         else []
     )
 
+    products = db.query(models.Product).filter(models.Product.store_id == store_id).all()
+
     new_insights: list[models.Insight] = []
+    new_insights.extend(_generate_product_insights(store_id, products, orders, items))
     new_insights.extend(_generate_bundle_insights(store_id, orders, items))
     new_insights.extend(_generate_vip_insights(store_id, orders))
+    new_insights.extend(_generate_inactive_customer_insights(store_id, db, days=45))
     new_insights.extend(_generate_friction_insights(store_id, orders))
 
     db.query(models.Insight).filter(models.Insight.store_id == store_id).delete()
@@ -232,3 +236,181 @@ def generate_store_insights(store_id: str, db: Session) -> list[models.Insight]:
         db.refresh(ins)
 
     return new_insights
+
+def _generate_product_insights(
+    store_id: str,
+    products: list[models.Product],
+    orders: list[models.Order],
+    items: list[models.OrderItem],
+) -> list[models.Insight]:
+    """Detecta producto estrella y productos sin movimiento reciente."""
+    insights: list[models.Insight] = []
+    if not products and not items:
+        return insights
+
+    now = _utc_now_naive()
+    cutoff_30d = now - timedelta(days=30)
+    order_dates = {o.id: o.created_at_tn for o in orders}
+
+    sold_total: Counter[str] = Counter()
+    sold_recent: Counter[str] = Counter()
+    revenue_by_prod: Counter[str] = Counter()
+    name_by_prod: dict[str, str] = {}
+
+    for it in items:
+        pid = str(it.tiendanube_product_id)
+        qty = int(it.quantity or 1)
+        rev = float(it.unit_price or 0) * qty
+        sold_total[pid] += qty
+        revenue_by_prod[pid] += rev
+        name_by_prod[pid] = it.product_name
+
+        odt = order_dates.get(it.order_id)
+        if odt and odt >= cutoff_30d:
+            sold_recent[pid] += qty
+
+    if sold_total:
+        top_pid, top_qty = sold_total.most_common(1)[0]
+        top_name = name_by_prod.get(top_pid, "Producto destacado")
+        top_rev = revenue_by_prod[top_pid]
+        insights.append(
+            models.Insight(
+                store_id=store_id,
+                insight_type="product_star",
+                title=f"Tu producto estrella: {top_name}",
+                description=(
+                    f"Vendiste {top_qty} unidad(es) y sumó ${top_rev:,.0f}. "
+                    f"1) Ponelo arriba de todo en tu tienda y en tu primera historia para atraer tráfico. "
+                    f"2) Armá un combo con un producto sin rotación para mover stock sin bajarle el precio."
+                ),
+                metric_value=f"{top_qty} vendidos · ${top_rev:,.0f}",
+            )
+        )
+
+    dormidos = [
+        p for p in products if sold_recent[str(p.tiendanube_product_id)] == 0
+    ]
+    if dormidos:
+        ejemplos = ", ".join(p.name for p in dormidos[:2])
+        extra = f" y {len(dormidos) - 2} más" if len(dormidos) > 2 else ""
+        insights.append(
+            models.Insight(
+                store_id=store_id,
+                insight_type="product_dormant",
+                title=f"Tenés {len(dormidos)} producto(s) sin ventas en los últimos 30 días",
+                description=(
+                    f"Por ejemplo: {ejemplos}{extra}. Qué podés hacer hoy: armá una promo relámpago "
+                    f"o sumalos en combo junto a tu producto estrella para mover ese stock."
+                ),
+                metric_value=f"{len(dormidos)} productos para reactivar",
+            )
+        )
+
+    return insights
+
+
+def _generate_inactive_customer_insights(
+    store_id: str, db: Session, days: int = 45
+) -> list[models.Insight]:
+    """Avisa cuando hay compradores anteriores que hace tiempo no vuelven."""
+    inactive = get_inactive_customers(store_id, db, days=days)
+    if not inactive:
+        return []
+
+    return [
+        models.Insight(
+            store_id=store_id,
+            insight_type="recompra",
+            title=f"{len(inactive)} cliente(s) llevan más de {days} días sin volver",
+            description=(
+                f"Son personas que ya compraron en tu tienda y conocen tu marca. "
+                f"Qué podés hacer hoy: bajá el CSV de recompra más abajo y mandales un cupón "
+                f"o novedad por WhatsApp para invitarlos a volver."
+            ),
+            metric_value=f"{len(inactive)} clientes listos para contactar",
+        )
+    ]
+
+def get_products_performance(store_id: str, db: Session) -> dict:
+    """Devuelve productos estrella y productos dormidos con su imagen."""
+    products = db.query(models.Product).filter(models.Product.store_id == store_id).all()
+    orders = db.query(models.Order).filter(models.Order.store_id == store_id).all()
+    order_ids = [o.id for o in orders]
+    items = (
+        db.query(models.OrderItem)
+        .filter(models.OrderItem.order_id.in_(order_ids))
+        .all()
+        if order_ids
+        else []
+    )
+
+    now = _utc_now_naive()
+    cutoff_30d = now - timedelta(days=30)
+    order_dates = {o.id: o.created_at_tn for o in orders}
+
+    prod_catalog = {str(p.tiendanube_product_id): p for p in products}
+    stats: dict[str, dict] = {}
+
+    for p in products:
+        pid = str(p.tiendanube_product_id)
+        stats[pid] = {
+            "product_id": pid,
+            "name": p.name,
+            "price": float(p.price or 0),
+            "image_url": p.image_url or "",
+            "units_sold": 0,
+            "units_last_30d": 0,
+            "revenue": 0.0,
+        }
+
+    for it in items:
+        pid = str(it.tiendanube_product_id)
+        if pid not in stats:
+            cat = prod_catalog.get(pid)
+            stats[pid] = {
+                "product_id": pid,
+                "name": it.product_name,
+                "price": float(it.unit_price or 0),
+                "image_url": (cat.image_url if cat else "") or "",
+                "units_sold": 0,
+                "units_last_30d": 0,
+                "revenue": 0.0,
+            }
+        qty = int(it.quantity or 1)
+        stats[pid]["units_sold"] += qty
+        stats[pid]["revenue"] += float(it.unit_price or 0) * qty
+
+        odt = order_dates.get(it.order_id)
+        if odt and odt >= cutoff_30d:
+            stats[pid]["units_last_30d"] += qty
+
+    all_stats = list(stats.values())
+    stars = sorted(
+        [s for s in all_stats if s["units_sold"] > 0],
+        key=lambda x: (x["units_sold"], x["revenue"]),
+        reverse=True,
+    )[:4]
+
+    dormant = sorted(
+        [s for s in all_stats if s["units_last_30d"] == 0],
+        key=lambda x: x["units_sold"],
+    )[:6]
+
+    return {"stars": stars, "dormant": dormant}
+
+
+def get_inactive_customers(store_id: str, db: Session, days: int = 45) -> list[dict]:
+    """Filtra compradores cuya última compra fue hace más de `days` días."""
+    now = _utc_now_naive()
+    all_customers = get_top_customers_summary(store_id, db)
+    inactive: list[dict] = []
+
+    for c in all_customers:
+        last_dt = c.get("last_order_at")
+        if not last_dt:
+            continue
+        days_since = max((now - last_dt).days, 0)
+        if days_since >= days:
+            inactive.append({**c, "days_since_last_order": days_since})
+
+    return sorted(inactive, key=lambda x: x["days_since_last_order"], reverse=True)

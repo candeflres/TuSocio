@@ -199,3 +199,47 @@ def export_customers_csv(store_id: str, db: Session = Depends(get_db)):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+@app.get("/products/{store_id}/performance")
+def get_products_performance(store_id: str, db: Session = Depends(get_db)):
+    data = analytics.get_products_performance(store_id, db)
+    return {"store_id": store_id, **data}
+
+
+@app.get("/customers/{store_id}/inactive")
+def get_inactive_customers(store_id: str, days: int = 45, db: Session = Depends(get_db)):
+    customers = analytics.get_inactive_customers(store_id, db, days=days)
+    return {
+        "store_id": store_id,
+        "days": days,
+        "count": len(customers),
+        "customers": customers,
+    }
+
+
+@app.get("/customers/{store_id}/inactive/export.csv")
+def export_inactive_customers_csv(store_id: str, days: int = 45, db: Session = Depends(get_db)):
+    customers = analytics.get_inactive_customers(store_id, db, days=days)
+
+    buffer = io.StringIO()
+    buffer.write("\ufeff")
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(["Nombre", "Telefono", "Email", "Dias_Sin_Comprar", "Cantidad_Compras", "Total_Gastado"])
+
+    for c in customers:
+        writer.writerow([
+            c["name"],
+            c["phone"],
+            c["email"],
+            c["days_since_last_order"],
+            c["orders_count"],
+            f"{c['total_spent']:.2f}",
+        ])
+
+    buffer.seek(0)
+    filename = f"clientes_recompra_{store_id}.csv"
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
