@@ -11,6 +11,23 @@ def _utc_now_naive() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+# Estados de pago: "approved" se toma como pagado igual que "paid".
+PAID_STATUSES = {"paid", "approved"}
+PENDING_STATUSES = {"pending"}
+
+
+def _payment_status(order: models.Order) -> str:
+    return (order.payment_status or "").strip().lower()
+
+
+def is_paid(order: models.Order) -> bool:
+    return _payment_status(order) in PAID_STATUSES
+
+
+def is_pending(order: models.Order) -> bool:
+    return _payment_status(order) in PENDING_STATUSES
+
+
 def _generate_bundle_insights(
     store_id: str, orders: list[models.Order], items: list[models.OrderItem]
 ) -> list[models.Insight]:
@@ -144,7 +161,7 @@ def _generate_friction_insights(store_id: str, orders: list[models.Order]) -> li
         return []
 
     total_orders = len(orders)
-    unpaid = [o for o in orders if (o.payment_status or "").lower() not in {"paid", "approved"}]
+    unpaid = [o for o in orders if is_pending(o)]
 
     insights: list[models.Insight] = []
     if unpaid:

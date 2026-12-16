@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tu socio — Tus ventas, convertidas en acciones simples para hoy</title>
+    <meta
+      name="description"
+      content="tu socio mira las ventas de tu tienda Tiendanube y te dice qué hacer hoy para vender más, en pasos simples."
+    />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #e5e7eb;
+        --text: #111827;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --soft: #eff6ff;
+        --ok: #059669;
+        --ok-soft: #ecfdf5;
+        --bundle-bg: #eef2ff;
+        --bundle-text: #3730a3;
+        --friction-bg: #fff7ed;
+        --friction-text: #9a3412;
+        --shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+
+      .wrap {
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      /* Animaciones (una sola vez al aparecer) */
+      @keyframes quickFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .reveal {
+        opacity: 0;
+      }
+
+      .reveal.is-visible {
+        animation: quickFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .reveal,
+        .reveal.is-visible {
+          opacity: 1;
+          animation: none;
+        }
+      }
+
+      /* Botones */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 22px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .btn:hover {
+        background: #f3f4f6;
+      }
+
+      .btn.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .btn.primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn.small {
+        padding: 8px 14px;
+        font-size: 13.5px;
+        border-radius: 10px;
+      }
+
+      /* Barra superior */
+      .topbar {
+        padding: 18px 0;
+      }
+
+      .topbar .wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .logo {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+        text-decoration: none;
+        text-transform: lowercase;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 34px 0 56px;
+      }
+
+      .hero .wrap {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--soft);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+      }
+
+      .hero h1 {
+        font-size: 42px;
+        line-height: 1.12;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #0f172a;
+      }
+
+      .hero h1 em {
+        font-style: normal;
+        color: var(--primary);
+      }
+
+      .hero-sub {
+        font-size: 18px;
+        color: #374151;
+        margin-top: 16px;
+        max-width: 520px;
+      }
+
+      .hero-ctas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .hero-note {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+
+      /* Mini panel de ejemplo */
+      .mock {
+        background: var(--card);
+        border: 1px solid #c7d7fe;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 18px 50px rgba(37, 99, 235, 0.12);
+      }
+
+      .mock-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 14px;
+      }
+
+      .mock-head strong {
+        font-size: 17px;
+        color: #0f172a;
+      }
+
+      .mock-pill {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--soft);
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+
+      .mock-steps {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .mock-step {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #eef2f7;
+        border-radius: 14px;
+        background: #fbfdff;
+      }
+
+      .mock-step.done {
+        background: #f6fbf8;
+        opacity: 0.75;
+      }
+
+      .mock-step.done b {
+        text-decoration: line-through;
+      }
+
+      .tick {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 2px solid #cbd5e1;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      .mock-step.done .tick {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+
+      .mock-step div {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .mock-step b {
+        display: block;
+        font-size: 14px;
+        color: #0f172a;
+      }
+
+      .mock-step div span {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .mock-btn {
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--primary);
+        padding: 6px 10px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      /* Secciones */
+      section.block {
+        padding: 56px 0;
+      }
+
+      section.block.alt {
+        background: #ffffff;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .block-head {
+        max-width: 640px;
+        margin-bottom: 30px;
+      }
+
+      .block-head h2 {
+        font-size: 30px;
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+      }
+
+      .block-head p {
+        font-size: 16px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+
+      /* Cómo funciona */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        counter-reset: paso;
+      }
+
+      .step {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--soft);
+        color: var(--primary);
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+      }
+
+      .step h3 {
+        font-size: 17px;
+        color: #0f172a;
+      }
+
+      .step p {
+        font-size: 14.5px;
+        color: #4b5563;
+        margin-top: 6px;
+      }
+
+      /* Ejemplos de tarjetas */
+      .examples {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        width: fit-content;
+      }
+
+      .badge.bundle {
+        background: var(--bundle-bg);
+        color: var(--bundle-text);
+      }
+      .badge.recompra {
+        background: #e0f2fe;
+        color: #075985;
+      }
+      .badge.friction {
+        background: var(--friction-bg);
+        color: var(--friction-text);
+      }
+      .badge.product_dormant {
+        background: #f3e8ff;
+        color: #6b21a8;
+      }
+
+      .todo-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary);
+        margin-top: 12px;
+      }
+
+      .card h3 {
+        font-size: 16.5px;
+        line-height: 1.4;
+        color: #0f172a;
+        margin-top: 4px;
+      }
+
+      .why {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .why b {
+        color: #374151;
+        font-weight: 600;
+      }
+
+      .fake-btn {
+        display: block;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background: var(--primary);
+        border-radius: 10px;
+        padding: 10px 14px;
+      }
+
+      /* Antes y después */
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .compare-col {
+        border-radius: 18px;
+        padding: 24px;
+      }
+
+      .compare-col h3 {
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 14px;
+      }
+
+      .before {
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+      }
+
+      .before h3 {
+        color: var(--muted);
+      }
+
+      .numbers {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .numbers li {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .numbers li b {
+        display: block;
+        font-size: 18px;
+        color: #64748b;
+      }
+
+      .before-q {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 14px;
+        font-style: italic;
+      }
+
+      .arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .after {
+        background: #fff;
+        border: 2px solid #c7d7fe;
+        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.08);
+      }
+
+      .after h3 {
+        color: var(--primary);
+      }
+
+      .after ol {
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .after li {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .after li span {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      /* Beneficios */
+      .benefits {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .benefit {
+        padding: 4px 2px;
+      }
+
+      .benefit h3 {
+        font-size: 16px;
+        color: #0f172a;
+      }
+
+      .benefit p {
+        font-size: 14.5px;
+        color: #4b5563;
+        margin-top: 4px;
+      }
+
+      /* Preguntas */
+      .faq {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 760px;
+      }
+
+      .faq details {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 20px;
+      }
+
+      .faq summary {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 15.5px;
+        color: #0f172a;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .faq summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq summary::after {
+        content: "+";
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .faq details[open] summary::after {
+        content: "–";
+      }
+
+      .faq details p {
+        font-size: 14.5px;
+        color: #4b5563;
+        margin-top: 8px;
+      }
+
+      /* Cierre */
+      .final {
+        padding: 60px 0 70px;
+      }
+
+      .final-box {
+        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+        border-radius: 24px;
+        padding: 42px 36px;
+        color: #fff;
+        text-align: center;
+      }
+
+      .final-box h2 {
+        font-size: 30px;
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .final-box p {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-top: 8px;
+      }
+
+      .final-box .btn {
+        margin-top: 22px;
+        background: #fff;
+        color: var(--primary);
+        border-color: #fff;
+      }
+
+      .final-box .btn:hover {
+        background: #eff6ff;
+      }
+
+      footer {
+        padding: 0 0 40px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 860px) {
+        .hero .wrap {
+          grid-template-columns: 1fr;
+        }
+        .hero h1 {
+          font-size: 34px;
+        }
+        .steps,
+        .benefits,
+        .examples {
+          grid-template-columns: 1fr;
+        }
+        .compare {
+          grid-template-columns: 1fr;
+        }
+        .arrow {
+          transform: rotate(90deg);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .hero h1 {
+          font-size: 29px;
+        }
+        .block-head h2,
+        .final-box h2 {
+          font-size: 24px;
+        }
+        .hero-ctas .btn {
+          width: 100%;
+        }
+        .mock-step {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="logo" href="#">tu socio</a>
+        <a class="btn small primary js-panel-link" href="/app"
+          >Ir a mi panel</a
+        >
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <span class="eyebrow">Para tiendas en Tiendanube</span>
+            <h1>
+              Dejá de mirar números sueltos.<br />
+              <em>Tu socio te dice qué hacer hoy</em> para vender más.
+            </h1>
+            <p class="hero-sub">
+              Revisamos las ventas, los productos y los clientes de tu tienda y
+              te armamos un plan corto con pasos simples: a quién escribirle,
+              qué combo armar y qué producto empujar.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn primary js-panel-link" href="/app"
+                >Ver mi plan de hoy</a
+              >
+              <a class="btn" href="#ejemplos">Ver ejemplos</a>
+            </div>
+            <p class="hero-note">
+              No necesitás saber de datos ni de planillas.
+            </p>
+          </div>
+
+          <div class="mock reveal" aria-label="Ejemplo de plan del día">
+            <div class="mock-head">
+              <strong>Tu plan de hoy</strong>
+              <span class="mock-pill">Hiciste 1 de 3</span>
+            </div>
+            <ol class="mock-steps">
+              <li class="mock-step done">
+                <span class="tick">✓</span>
+                <div>
+                  <b>Escribile a quien dejó un pedido sin pagar</b>
+                  <span>3 pedidos esperando el pago</span>
+                </div>
+              </li>
+              <li class="mock-step">
+                <span class="tick"></span>
+                <div>
+                  <b>Mandale un cupón a quien no volvió</b>
+                  <span>12 clientes hace más de 45 días que no compran</span>
+                </div>
+                <span class="mock-btn">Descargar lista</span>
+              </li>
+              <li class="mock-step">
+                <span class="tick"></span>
+                <div>
+                  <b>Ofrecé el mate y la bombilla juntos</b>
+                  <span>Se llevan juntos muy seguido</span>
+                </div>
+                <span class="mock-btn">Copiar texto</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="block alt" id="como-funciona">
+        <div class="wrap">
+          <div class="block-head reveal">
+            <h2>De tus ventas a una acción concreta, en 3 pasos</h2>
+            <p>Sin tablas complicadas. Abrís, hacés y listo.</p>
+          </div>
+          <div class="steps">
+            <div class="step reveal">
+              <span class="step-num">1</span>
+              <h3>Conectás tu tienda</h3>
+              <p>
+                Tu socio lee tus productos, pedidos y clientes de Tiendanube.
+                Lo hacés una sola vez.
+              </p>
+            </div>
+            <div class="step reveal">
+              <span class="step-num">2</span>
+              <h3>Tu socio mira tus ventas</h3>
+              <p>
+                Encuentra qué se vende junto, quién dejó de comprar, qué
+                pedidos quedaron sin pagar y qué productos están quietos.
+              </p>
+            </div>
+            <div class="step reveal">
+              <span class="step-num">3</span>
+              <h3>Recibís tu plan del día</h3>
+              <p>
+                Cada idea viene con el paso a seguir y un botón para hacerlo:
+                bajar una lista, copiar un mensaje o ver los productos.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="ejemplos">
+        <div class="wrap">
+          <div class="block-head reveal">
+            <h2>Así se ven las ideas que te llegan</h2>
+            <p>
+              Primero lo que tenés que hacer. Después, en chiquito, por qué te
+              conviene.
+            </p>
+          </div>
+          <div class="examples">
+            <article class="card reveal">
+              <div>
+                <span class="badge friction">Pedidos sin pagar</span>
+                <span class="todo-label">Hacé esto hoy</span>
+                <h3>
+                  Mandá un mensaje amable por WhatsApp para ayudarlos a
+                  terminar la compra.
+                </h3>
+                <div class="why">
+                  <b>Por qué:</b> tenés 3 pedidos esperando el pago. Es plata
+                  que ya casi entró.
+                </div>
+              </div>
+              <span class="fake-btn">Copiar mensaje para enviar</span>
+            </article>
+
+            <article class="card reveal">
+              <div>
+                <span class="badge recompra">Clientes para recuperar</span>
+                <span class="todo-label">Hacé esto hoy</span>
+                <h3>
+                  Bajá la lista y mandales un cupón para que vuelvan a
+                  comprarte.
+                </h3>
+                <div class="why">
+                  <b>Por qué:</b> 12 personas ya te compraron y hace más de 45
+                  días que no vuelven.
+                </div>
+              </div>
+              <span class="fake-btn">Descargar clientes para recuperar</span>
+            </article>
+
+            <article class="card reveal">
+              <div>
+                <span class="badge bundle">Idea de combo</span>
+                <span class="todo-label">Hacé esto hoy</span>
+                <h3>Ofrecé el mate y la bombilla juntos como pack.</h3>
+                <div class="why">
+                  <b>Por qué:</b> la mayoría de quienes llevan el mate también
+                  se llevan la bombilla.
+                </div>
+              </div>
+              <span class="fake-btn">Copiar texto para redes</span>
+            </article>
+
+            <article class="card reveal">
+              <div>
+                <span class="badge product_dormant">Productos quietos</span>
+                <span class="todo-label">Hacé esto hoy</span>
+                <h3>
+                  Sumá la yerbera a un combo con tu producto más vendido.
+                </h3>
+                <div class="why">
+                  <b>Por qué:</b> no se vendió en los últimos 30 días y así la
+                  movés sin bajarle el precio.
+                </div>
+              </div>
+              <span class="fake-btn">Ver productos quietos</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="block alt">
+        <div class="wrap">
+          <div class="block-head reveal">
+            <h2>Lo mismo que ya sabés, pero convertido en qué hacer</h2>
+            <p>Los números siguen ahí, solo que ahora te dicen el próximo paso.</p>
+          </div>
+          <div class="compare">
+            <div class="compare-col before reveal">
+              <h3>Antes</h3>
+              <ul class="numbers">
+                <li><b>37</b>pedidos este mes</li>
+                <li><b>8%</b>sin pagar</li>
+                <li><b>$412.300</b>vendidos</li>
+                <li><b>64</b>clientes</li>
+              </ul>
+              <p class="before-q">"¿Y ahora qué hago con esto?"</p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="compare-col after reveal">
+              <h3>Con tu socio</h3>
+              <ol>
+                <li>
+                  Escribile hoy a las 3 personas con el pedido sin pagar
+                  <span>Te dejamos el mensaje listo para copiar.</span>
+                </li>
+                <li>
+                  Mandales un cupón a 12 clientes que no volvieron
+                  <span>Bajás la lista con un clic.</span>
+                </li>
+                <li>
+                  Publicá el combo mate + bombilla
+                  <span>El texto para redes ya está escrito.</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="wrap">
+          <div class="benefits">
+            <div class="benefit reveal">
+              <h3>Menos tiempo mirando, más tiempo vendiendo</h3>
+              <p>Entrás, ves tus 3 pasos del día y te ponés a trabajar.</p>
+            </div>
+            <div class="benefit reveal">
+              <h3>Todo listo para usar</h3>
+              <p>
+                Listas de clientes para bajar y mensajes para copiar y pegar en
+                WhatsApp o en redes.
+              </p>
+            </div>
+            <div class="benefit reveal">
+              <h3>Vos decidís</h3>
+              <p>
+                Tu socio sugiere; nada se manda ni se cambia en tu tienda sin
+                que lo hagas vos.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block alt" id="preguntas">
+        <div class="wrap">
+          <div class="block-head reveal">
+            <h2>Preguntas frecuentes</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>¿Necesito saber de datos o de planillas?</summary>
+              <p>
+                No. Tu socio hace la parte de mirar los números y te muestra
+                directamente qué hacer, con un botón para cada paso.
+              </p>
+            </details>
+            <details>
+              <summary>¿Manda mensajes o cambia cosas en mi tienda solo?</summary>
+              <p>
+                No. Te sugiere qué hacer y te deja todo listo (la lista de
+                clientes, el mensaje para copiar), pero la acción la hacés vos
+                cuando quieras.
+              </p>
+            </details>
+            <details>
+              <summary>¿Cada cuánto se actualizan las ideas?</summary>
+              <p>
+                Cada vez que tocás "Actualizar ventas" y "Actualizar consejos"
+                en tu panel. Lo ideal es hacerlo una vez por día, a la mañana.
+              </p>
+            </details>
+            <details>
+              <summary>¿Qué gano si lo uso hoy?</summary>
+              <p>
+                En pocos minutos podés recuperar pedidos que quedaron sin
+                pagar, invitar a volver a clientes que ya te conocen y armar un
+                combo con lo que más se vende.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <div class="final-box reveal">
+            <h2>Tu plan de hoy ya te está esperando</h2>
+            <p>Entrá, hacé el primer paso y fijate cómo responde tu tienda.</p>
+            <a class="btn js-panel-link" href="/app">Ver mi plan de hoy</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>tu socio · Ideas simples para vender más con tu Tiendanube</footer>
+
+    <script>
+      // Si la landing se abre con ?store_id=..., el panel abre esa tienda.
+      const search = window.location.search;
+      document.querySelectorAll(".js-panel-link").forEach((a) => {
+        a.href = "/app" + search;
+      });
+
+      // Aparición suave una sola vez por elemento.
+      const revealEls = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.12 },
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      }
+    </script>
+  </body>
+</html>

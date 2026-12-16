@@ -27,6 +27,7 @@ CLIENT_SECRET = os.getenv("TIENDANUBE_CLIENT_SECRET")
 USER_AGENT = os.getenv("APP_USER_AGENT", "TiendanubeGrowthApp (soporte@ejemplo.com)")
 API_KEY = os.getenv("INTERNAL_API_KEY")
 FRONTEND_PATH = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
+LANDING_PATH = FRONTEND_PATH.parent / "landing.html"
 
 
 def _require_internal_auth(x_api_key: str | None = None) -> None:
@@ -163,6 +164,13 @@ def serve_frontend():
     if not FRONTEND_PATH.is_file():
         raise HTTPException(status_code=404, detail="Frontend no encontrado")
     return FileResponse(FRONTEND_PATH)
+
+
+@app.get("/inicio", include_in_schema=False)
+def serve_landing():
+    if not LANDING_PATH.is_file():
+        raise HTTPException(status_code=404, detail="Landing no encontrada")
+    return FileResponse(LANDING_PATH)
 
 @app.get("/customers/{store_id}/top")
 def get_top_customers(store_id: str, db: Session = Depends(get_db)):

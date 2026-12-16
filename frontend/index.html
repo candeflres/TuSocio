@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TuSocio — Consejos simples para tu tienda</title>
+    <title>tu socio — Qué hacer hoy en tu tienda</title>
     <style>
       :root {
         --bg: #f8fafc;
@@ -14,6 +14,8 @@
         --primary: #2563eb;
         --primary-hover: #1d4ed8;
         --soft: #eff6ff;
+        --ok: #059669;
+        --ok-soft: #ecfdf5;
         --bundle-bg: #eef2ff;
         --bundle-text: #3730a3;
         --vip-bg: #ecfdf5;
@@ -28,6 +30,7 @@
         margin: 0;
         padding: 0;
       }
+
       body {
         font-family:
           -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -42,30 +45,163 @@
         margin: 0 auto;
       }
 
+      /* Animaciones */
+      @keyframes fadeInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes quickFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes flash {
+        0% {
+          box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35);
+        }
+        100% {
+          box-shadow: 0 0 0 14px rgba(37, 99, 235, 0);
+        }
+      }
+
+      .kpi-enter {
+        animation: fadeInLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .card-fade {
+        animation: quickFadeIn 0.22s ease-out both;
+      }
+
+      .flash {
+        animation: flash 0.9s ease-out 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .kpi-enter,
+        .card-fade,
+        .flash {
+          animation: none;
+        }
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2.5px solid #dbeafe;
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      /* Hero & barra de tienda */
       .hero {
         background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
         border: 1px solid #dbeafe;
         border-radius: 16px;
-        padding: 24px 28px;
+        padding: 18px 26px;
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 18px;
-        box-shadow: var(--shadow);
-        margin-bottom: 20px;
+        gap: 10px;
       }
 
       .hero h1 {
-        font-size: 22px;
+        font-size: 24px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.02em;
+        text-transform: lowercase;
+      }
+
+      .hero p {
+        font-size: 15px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .hero-link {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .hero-link:hover {
+        text-decoration: underline;
+      }
+
+      .store-bar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
+      }
+
+      .store-identity {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .store-name {
+        font-size: 15px;
         font-weight: 700;
         color: #0f172a;
       }
-      .hero p {
-        font-size: 14px;
+
+      .store-id-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
         color: var(--muted);
-        margin-top: 4px;
-        max-width: 540px;
+        background: #f1f5f9;
+        padding: 4px 10px;
+        border-radius: 8px;
+      }
+
+      .store-id-badge input {
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        width: 78px;
+        padding: 0;
+        outline: none;
       }
 
       .controls {
@@ -73,14 +209,6 @@
         flex-wrap: wrap;
         gap: 10px;
         align-items: center;
-      }
-      input {
-        padding: 10px 12px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        font-size: 14px;
-        width: 120px;
-        background: #fff;
       }
 
       button,
@@ -92,68 +220,228 @@
         color: var(--text);
         font-size: 14px;
         font-weight: 600;
+        font-family: inherit;
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        transition: all 0.15s ease;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
       }
-      button:hover,
+
+      button:hover:not(:disabled),
       .btn-link:hover {
         background: #f3f4f6;
       }
+
       button.primary,
       .btn-link.primary {
         background: var(--primary);
         color: #ffffff;
         border-color: var(--primary);
       }
-      button.primary:hover,
+
+      button.primary:hover:not(:disabled),
       .btn-link.primary:hover {
         background: var(--primary-hover);
       }
+
+      button.done-feedback,
+      button.done-feedback:hover:not(:disabled) {
+        background: var(--ok);
+        border-color: var(--ok);
+        color: #ffffff;
+      }
+
+      button.small,
+      .btn-link.small {
+        padding: 7px 12px;
+        font-size: 13px;
+      }
+
       button:disabled {
-        opacity: 0.6;
+        opacity: 0.55;
         cursor: not-allowed;
       }
 
       .status-bar {
+        min-height: 24px;
         font-size: 13px;
         color: var(--muted);
-        margin-bottom: 20px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
 
-      .kpi-row {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 14px;
-        margin-bottom: 28px;
-      }
-      .kpi {
+      /* Tu plan de hoy */
+      .plan {
         background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 16px 20px;
-        box-shadow: var(--shadow);
+        border: 1px solid #c7d7fe;
+        border-radius: 18px;
+        padding: 22px 24px;
+        box-shadow: 0 6px 22px rgba(37, 99, 235, 0.07);
+        margin-bottom: 18px;
       }
-      .kpi-label {
-        font-size: 12px;
+
+      .plan-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .plan-head h2 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.01em;
+      }
+
+      .plan-head p {
+        font-size: 14px;
         color: var(--muted);
-        font-weight: 600;
       }
-      .kpi-value {
-        font-size: 24px;
+
+      .plan-progress {
+        font-size: 13px;
         font-weight: 700;
-        margin-top: 4px;
+        color: var(--primary);
+        background: var(--soft);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      .plan-progress.all-done {
+        color: var(--ok);
+        background: var(--ok-soft);
+      }
+
+      .plan-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .plan-step {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid #eef2f7;
+        border-radius: 14px;
+        background: #fbfdff;
+        transition:
+          background-color 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      .plan-step.is-done {
+        background: #f6fbf8;
+        opacity: 0.7;
+      }
+
+      .plan-step.is-done .plan-step-text strong {
+        text-decoration: line-through;
+      }
+
+      .plan-check {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--ok);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .plan-num {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--primary);
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--soft);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .plan-step-text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .plan-step-text strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
         color: #0f172a;
       }
-      .kpi-sub {
-        font-size: 12px;
+
+      .plan-step-text span {
+        display: block;
+        font-size: 12.5px;
         color: var(--muted);
         margin-top: 2px;
       }
 
+      .plan-more {
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .plan-more:hover {
+        text-decoration: underline;
+      }
+
+      /* Contexto (números de respaldo) */
+      .context-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 30px;
+      }
+
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .kpi-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .kpi-label {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      /* Filtros & tarjetas */
       .section-header {
         display: flex;
         flex-wrap: wrap;
@@ -161,10 +449,17 @@
         align-items: center;
         gap: 12px;
         margin-bottom: 14px;
+        scroll-margin-top: 20px;
       }
+
       .section-header h2 {
         font-size: 18px;
         font-weight: 700;
+      }
+
+      .section-header p {
+        font-size: 13px;
+        color: var(--muted);
       }
 
       .filters {
@@ -172,12 +467,15 @@
         gap: 8px;
         flex-wrap: wrap;
       }
+
       .filter-btn {
         padding: 7px 13px;
         font-size: 13px;
         border-radius: 999px;
       }
-      .filter-btn.active {
+
+      .filter-btn.active,
+      .filter-btn.active:hover:not(:disabled) {
         background: #0f172a;
         color: #ffffff;
         border-color: #0f172a;
@@ -187,7 +485,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
         gap: 16px;
-        margin-bottom: 34px;
+        margin-bottom: 36px;
       }
 
       .card {
@@ -210,6 +508,7 @@
         border-radius: 999px;
         width: fit-content;
       }
+
       .badge.bundle {
         background: var(--bundle-bg);
         color: var(--bundle-text);
@@ -222,57 +521,264 @@
         background: var(--friction-bg);
         color: var(--friction-text);
       }
+      .badge.product_star {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge.product_dormant {
+        background: #f3e8ff;
+        color: #6b21a8;
+      }
+      .badge.recompra {
+        background: #e0f2fe;
+        color: #075985;
+      }
+
+      .todo-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary);
+        margin-top: 12px;
+      }
 
       .card h3 {
-        font-size: 16px;
+        font-size: 16.5px;
         font-weight: 700;
         color: #0f172a;
-        margin-top: 10px;
+        margin-top: 4px;
+        line-height: 1.4;
       }
-      .card p {
-        font-size: 14px;
-        color: #4b5563;
-        margin-top: 8px;
+
+      .card ol.todo-steps {
+        margin-top: 4px;
+        padding-left: 20px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.4;
+      }
+
+      .card ol.todo-steps li + li {
+        margin-top: 6px;
+      }
+
+      .why {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .why b {
+        color: #374151;
+        font-weight: 600;
       }
 
       .metric-pill {
+        display: inline-block;
         font-size: 12px;
         font-weight: 600;
         color: #1e3a8a;
         background: var(--soft);
-        padding: 7px 12px;
-        border-radius: 8px;
-        width: fit-content;
+        padding: 3px 9px;
+        border-radius: 6px;
+        margin-top: 6px;
       }
 
+      .card-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card-actions > .btn-link,
+      .card-actions > button {
+        justify-content: center;
+      }
+
+      details.template {
+        font-size: 13px;
+        color: #374151;
+      }
+
+      details.template summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--primary);
+        list-style: none;
+      }
+
+      details.template summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.template summary::before {
+        content: "▸ ";
+      }
+
+      details.template[open] summary::before {
+        content: "▾ ";
+      }
+
+      .template-box {
+        margin-top: 8px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+
+      .template-box button {
+        margin-top: 8px;
+      }
+
+      /* Listas para descargar */
+      .customer-actions-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 36px;
+      }
+
+      .action-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--primary);
+        border-radius: 16px;
+        padding: 20px 24px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .action-panel.recompra-panel {
+        border-left-color: #0284c7;
+      }
+
+      .action-panel-content {
+        max-width: 680px;
+      }
+
+      .action-panel-tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary);
+        background: var(--soft);
+        padding: 3px 9px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+      }
+
+      .recompra-panel .action-panel-tag {
+        color: #0369a1;
+        background: #e0f2fe;
+      }
+
+      .action-panel h2 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .action-priority-desc {
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #1f2937;
+        margin-top: 5px;
+      }
+
+      .action-context {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* Productos */
       .panel {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 16px;
         padding: 22px;
         box-shadow: var(--shadow);
+        scroll-margin-top: 20px;
       }
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 12px;
-        font-size: 14px;
+      .panel h2 {
+        font-size: 17px;
       }
-      th {
-        text-align: left;
+
+      .panel-sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 20px;
+        margin-bottom: 34px;
+      }
+
+      .prod-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .prod-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border: 1px solid #f1f5f9;
+        border-radius: 12px;
+        background: #fafafa;
+      }
+
+      .prod-thumb {
+        width: 54px;
+        height: 54px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #e5e7eb;
+        flex-shrink: 0;
+      }
+
+      .prod-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .prod-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .prod-tip {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #1e3a8a;
+        margin-top: 3px;
+      }
+
+      .prod-meta {
         font-size: 12px;
         color: var(--muted);
-        font-weight: 600;
-        padding: 10px 12px;
-        border-bottom: 1px solid var(--border);
-      }
-      td {
-        padding: 12px;
-        border-bottom: 1px solid #f3f4f6;
-      }
-      tr:last-child td {
-        border-bottom: none;
+        margin-top: 1px;
       }
 
       .empty {
@@ -284,20 +790,58 @@
         color: var(--muted);
         grid-column: 1 / -1;
       }
+
+      @media (max-width: 560px) {
+        body {
+          padding: 18px 12px 48px;
+        }
+        .plan {
+          padding: 18px 16px;
+        }
+        .plan-step {
+          flex-wrap: wrap;
+        }
+        .plan-step .plan-step-action {
+          width: 100%;
+        }
+        .plan-step .plan-step-action > * {
+          width: 100%;
+          justify-content: center;
+        }
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="container">
       <section class="hero">
         <div>
-          <h1>TuSocio · Ideas simples para hacer crecer tu tienda</h1>
-          <p>
-            Descubrí qué productos conviene ofrecer juntos, qué pedidos podés
-            destrabar y quiénes son tus mejores clientes.
-          </p>
+          <h1>tu socio</h1>
+          <p>Lo que te conviene hacer hoy en tu tienda, en pasos simples.</p>
+        </div>
+        <a id="landingLink" class="hero-link" href="/inicio"
+          >¿Cómo funciona tu socio?</a
+        >
+      </section>
+
+      <section class="store-bar">
+        <div class="store-identity">
+          <span id="storeNameDisplay" class="store-name"
+            >Mi Tienda Ecommerce</span
+          >
+          <span class="store-id-badge">
+            ID:
+            <input
+              id="storeIdInput"
+              type="text"
+              placeholder="ID Tienda"
+              onchange="loadDashboard({ resetKpiAnim: true })"
+            />
+          </span>
         </div>
         <div class="controls">
-          <input id="storeIdInput" type="text" placeholder="ID Tienda" />
           <button id="btnSync" onclick="syncStore()">Actualizar ventas</button>
           <button id="btnGenerate" class="primary" onclick="generateInsights()">
             Actualizar consejos
@@ -305,81 +849,113 @@
         </div>
       </section>
 
-      <div id="statusBar" class="status-bar">
-        Cargando información de tu tienda...
-      </div>
+      <div id="statusBar" class="status-bar"></div>
 
-      <section class="kpi-row">
+      <section class="plan" aria-labelledby="planTitle">
+        <div class="plan-head">
+          <div>
+            <h2 id="planTitle">Tu plan de hoy</h2>
+            <p>Empezá por acá. Tildá cada paso cuando lo hagas.</p>
+          </div>
+          <span id="planProgress" class="plan-progress" hidden></span>
+        </div>
+        <ol id="planList" class="plan-list">
+          <li class="empty" style="padding: 18px">Armando tu plan de hoy...</li>
+        </ol>
+        <a href="#todasLasIdeas" class="plan-more">Ver todas las ideas ↓</a>
+      </section>
+
+      <div class="context-label">Para que tengas de contexto</div>
+      <section id="kpiRow" class="kpi-row">
         <div class="kpi">
-          <div class="kpi-label">Consejos listos para aplicar</div>
-          <div id="kpiInsights" class="kpi-value">0</div>
-          <div class="kpi-sub">Acciones sugeridas hoy</div>
+          <span id="kpiInsights" class="kpi-value">0</span>
+          <span class="kpi-label">ideas listas para hoy</span>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Clientes registrados</div>
-          <div id="kpiCustomers" class="kpi-value">0</div>
-          <div class="kpi-sub">Compradores con datos</div>
+          <span id="kpiCustomers" class="kpi-value">0</span>
+          <span class="kpi-label">clientes que ya te compraron</span>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Total acumulado en pedidos</div>
-          <div id="kpiRevenue" class="kpi-value">$0</div>
-          <div class="kpi-sub">Órdenes sincronizadas</div>
+          <span id="kpiRevenue" class="kpi-value">$0</span>
+          <span class="kpi-label">vendidos en total</span>
         </div>
       </section>
 
-      <div class="section-header">
-        <h2>Qué te conviene hacer hoy</h2>
+      <div class="section-header" id="todasLasIdeas">
+        <div>
+          <h2>Todas las ideas para hoy</h2>
+          <p>Cada tarjeta te dice qué hacer y trae el botón para hacerlo.</p>
+        </div>
         <div class="filters">
           <button class="filter-btn active" onclick="setFilter('all', this)">
-            Todos
+            Todas
           </button>
-          <button class="filter-btn" onclick="setFilter('bundle', this)">
-            Combos sugeridos
+          <button class="filter-btn" onclick="setFilter('combos', this)">
+            Combos
           </button>
-          <button class="filter-btn" onclick="setFilter('vip', this)">
-            Fidelizar clientes
+          <button class="filter-btn" onclick="setFilter('clientes', this)">
+            Clientes
           </button>
-          <button class="filter-btn" onclick="setFilter('friction', this)">
-            Pedidos por destrabar
+          <button class="filter-btn" onclick="setFilter('pedidos', this)">
+            Pedidos sin pagar
+          </button>
+          <button class="filter-btn" onclick="setFilter('productos', this)">
+            Productos
           </button>
         </div>
       </div>
 
-      <div id="insightsGrid" class="grid"></div>
+      <div id="insightsGrid" class="grid">
+        <div class="empty">Cargando ideas para tu tienda...</div>
+      </div>
 
-      <section class="panel">
-        <div class="section-header" style="margin-bottom: 4px">
-          <div>
-            <h2>Tus mejores clientes</h2>
-            <p style="font-size: 13px; color: var(--muted); margin-top: 2px">
-              Bajá el CSV con nombre, teléfono y mail para mandarles una promo o
-              novedad cuando quieras.
+      <section class="customer-actions-stack" id="listas">
+        <div class="action-panel">
+          <div class="action-panel-content">
+            <span class="action-panel-tag">Lista lista para usar</span>
+            <h2>Mandales una promo a tus mejores clientes</h2>
+            <p class="action-priority-desc">
+              Bajá la lista con nombre, teléfono y mail, y escribiles hoy con
+              una novedad o un beneficio.
             </p>
+            <p id="vipContext" class="action-context"></p>
           </div>
           <a id="btnExportCsv" class="btn-link primary" href="#"
-            >Descargar CSV</a
+            >Descargar lista de clientes</a
           >
         </div>
 
-        <div style="overflow-x: auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>Teléfono</th>
-                <th>Email</th>
-                <th>Compras</th>
-                <th>Total gastado</th>
-              </tr>
-            </thead>
-            <tbody id="customersTableBody">
-              <tr>
-                <td colspan="5" style="color: var(--muted)">
-                  Cargando clientes...
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="action-panel recompra-panel">
+          <div class="action-panel-content">
+            <span class="action-panel-tag">Lista lista para usar</span>
+            <h2>Invitá a volver a quien hace más de 45 días que no compra</h2>
+            <p class="action-priority-desc">
+              Ya te compraron antes: bajá la lista y mandales un mensaje o un
+              cupón para que vuelvan.
+            </p>
+            <p id="recompraContext" class="action-context"></p>
+          </div>
+          <a id="btnExportInactiveCsv" class="btn-link primary" href="#"
+            >Descargar clientes para recuperar</a
+          >
+        </div>
+      </section>
+
+      <section class="two-col">
+        <div class="panel" id="starPanel">
+          <h2>Mostrá más lo que ya se vende</h2>
+          <p class="panel-sub">
+            Tus productos estrella: ponelos adelante en la tienda y en redes.
+          </p>
+          <div id="starProductsList" class="prod-list"></div>
+        </div>
+        <div class="panel" id="dormantPanel">
+          <h2>Mové lo que está quieto</h2>
+          <p class="panel-sub">
+            Productos sin ventas en los últimos 30 días: sumalos a un combo o
+            a una promo corta.
+          </p>
+          <div id="dormantProductsList" class="prod-list"></div>
         </div>
       </section>
     </div>
@@ -388,10 +964,50 @@
       const params = new URLSearchParams(window.location.search);
       const initialStoreId =
         params.get("store_id") || params.get("id") || "8562335";
+      const initialStoreName =
+        params.get("store_name") || params.get("name") || "";
+
       document.getElementById("storeIdInput").value = initialStoreId;
+      if (initialStoreName) {
+        document.getElementById("storeNameDisplay").textContent =
+          initialStoreName;
+      }
+      document.getElementById("landingLink").href =
+        "/inicio" + window.location.search;
 
       let allInsights = [];
       let currentFilter = "all";
+      let kpisAnimatedOnce = false;
+      let cardsAnimatedOnce = false;
+      let isBusy = false;
+
+      // Orden en el que conviene encarar las ideas: primero la plata que ya
+      // está por entrar, después clientes, después productos.
+      const PRIORITY = [
+        "friction",
+        "recompra",
+        "vip",
+        "bundle",
+        "product_dormant",
+        "product_star",
+      ];
+
+      const FILTER_GROUPS = {
+        all: null,
+        combos: ["bundle"],
+        clientes: ["vip", "recompra"],
+        pedidos: ["friction"],
+        productos: ["product_star", "product_dormant"],
+      };
+
+      function esc(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
       function getStoreId() {
         return document.getElementById("storeIdInput").value.trim();
@@ -401,92 +1017,551 @@
         document.getElementById("statusBar").textContent = msg;
       }
 
-      function updateCsvLink() {
-        const storeId = getStoreId();
-        document.getElementById("btnExportCsv").href =
-          `/customers/${storeId}/export.csv`;
+      function setLoadingState(isLoading) {
+        isBusy = isLoading;
+        document.getElementById("btnSync").disabled = isLoading;
+        document.getElementById("btnGenerate").disabled = isLoading;
+        document.getElementById("storeIdInput").disabled = isLoading;
+
+        if (isLoading) {
+          document.getElementById("statusBar").innerHTML =
+            `<span class="spinner" aria-label="Cargando"></span>`;
+        }
       }
 
+      function playCheckSound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = [587.33, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(
+              0.12,
+              now + idx * 0.11 + 0.02,
+            );
+            gain.gain.exponentialRampToValueAtTime(
+              0.001,
+              now + idx * 0.11 + 0.22,
+            );
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.24);
+          });
+        } catch (_) {}
+      }
+
+      function runKpiAnimationOnce() {
+        if (kpisAnimatedOnce) return;
+        kpisAnimatedOnce = true;
+        const kpis = document.querySelectorAll("#kpiRow .kpi");
+        kpis.forEach((el, idx) => {
+          el.style.animationDelay = `${idx * 0.09}s`;
+          el.classList.add("kpi-enter");
+        });
+      }
+
+      function csvUrls() {
+        const storeId = encodeURIComponent(getStoreId());
+        return {
+          vip: `/customers/${storeId}/export.csv`,
+          recompra: `/customers/${storeId}/inactive/export.csv`,
+        };
+      }
+
+      function updateCsvLink() {
+        const urls = csvUrls();
+        document.getElementById("btnExportCsv").href = urls.vip;
+        document.getElementById("btnExportInactiveCsv").href = urls.recompra;
+      }
+
+      /* ---------- Separar "qué hacer" del "por qué" ---------- */
+
+      function capitalize(text) {
+        return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+      }
+
+      // Las descripciones del backend traen "Qué podés hacer hoy: ..." o
+      // pasos numerados "1) ... 2) ...". Acá separamos la acción del contexto
+      // sin tocar los campos que manda el servidor.
+      function splitAdvice(description) {
+        const text = String(description || "").trim();
+        const marker = /qu[eé] pod[eé]s hacer hoy:\s*/i;
+        const m = text.match(marker);
+        if (m) {
+          return {
+            why: text.slice(0, m.index).trim(),
+            action: capitalize(plainText(text.slice(m.index + m[0].length).trim())),
+          };
+        }
+        const numbered = text.search(/(^|\s)1\)\s/);
+        if (numbered >= 0) {
+          return {
+            why: text.slice(0, numbered).trim(),
+            action: text.slice(numbered).trim(),
+          };
+        }
+        return { why: "", action: text };
+      }
+
+      // Algunos textos del servidor hablan de "el CSV ... más abajo"; como
+      // el botón ya está en la misma tarjeta, lo decimos más simple.
+      function plainText(text) {
+        return String(text || "")
+          .replace(/\bel CSV de recompra más abajo\b/gi, "la lista de clientes para recuperar")
+          .replace(/\bel CSV de clientes más abajo\b/gi, "la lista de clientes")
+          .replace(/\bel CSV\b/gi, "la lista");
+      }
+
+      function actionSteps(action) {
+        if (!/(^|\s)1\)\s/.test(action)) return null;
+        return action
+          .split(/(?:^|\s)\d\)\s/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(capitalize);
+      }
+
+      function shortAction(action) {
+        const steps = actionSteps(action);
+        return steps ? steps[0] : action;
+      }
+
+      function comboProducts(title) {
+        const m = String(title || "").match(/combo:\s*(.+?)\s*\+\s*(.+)$/i);
+        return m ? [m[1], m[2]] : null;
+      }
+
+      /* ---------- Acciones por tipo de idea ---------- */
+
+      function templateFor(item) {
+        const type = item.insight_type;
+        if (type === "friction") {
+          return "¡Hola! Vimos que tu pedido en nuestra tienda quedó pendiente de pago. ¿Tuviste algún problema para pagar? Si querés, te ayudamos a terminarlo o te pasamos otro medio de pago. ¡Gracias!";
+        }
+        if (type === "recompra") {
+          return "¡Hola! Hace un tiempito que no pasás por la tienda y te extrañamos. Te dejamos un descuento especial para tu próxima compra: usá el cupón VOLVE10. ¡Te esperamos!";
+        }
+        if (type === "vip") {
+          return "¡Hola! Sos de nuestros clientes favoritos y queríamos contarte primero: tenemos novedades en la tienda. Si querés, te reservamos lo que te guste antes que a nadie.";
+        }
+        if (type === "bundle") {
+          const p = comboProducts(item.title);
+          if (p) {
+            return `¡Armamos un combo para vos! ${p[0]} + ${p[1]} juntos, listos para llevar. Escribinos y te lo reservamos.`;
+          }
+          return "¡Armamos un combo para vos! Dos de nuestros productos más pedidos, juntos. Escribinos y te lo reservamos.";
+        }
+        return null;
+      }
+
+      function primaryActionFor(item) {
+        const urls = csvUrls();
+        switch (item.insight_type) {
+          case "vip":
+            return {
+              kind: "link",
+              label: "Descargar lista de clientes",
+              href: urls.vip,
+            };
+          case "recompra":
+            return {
+              kind: "link",
+              label: "Descargar clientes para recuperar",
+              href: urls.recompra,
+            };
+          case "friction":
+            return { kind: "copy", label: "Copiar mensaje para enviar" };
+          case "bundle":
+            return { kind: "copy", label: "Copiar texto para redes" };
+          case "product_star":
+            return {
+              kind: "scroll",
+              label: "Ver tus productos estrella",
+              target: "starPanel",
+            };
+          case "product_dormant":
+            return {
+              kind: "scroll",
+              label: "Ver productos quietos",
+              target: "dormantPanel",
+            };
+          default:
+            return null;
+        }
+      }
+
+      function insightKey(item) {
+        return `${item.insight_type}|${item.title}`;
+      }
+
+      function actionButtonHtml(item, { small = false } = {}) {
+        const action = primaryActionFor(item);
+        if (!action) return "";
+        const size = small ? " small" : "";
+        if (action.kind === "link") {
+          return `<a class="btn-link primary${size}" href="${esc(action.href)}">${esc(action.label)}</a>`;
+        }
+        if (action.kind === "copy") {
+          return `<button type="button" class="primary${size}" data-action="copy" data-key="${esc(insightKey(item))}">${esc(action.label)}</button>`;
+        }
+        return `<button type="button" class="primary${size}" data-action="scroll" data-target="${esc(action.target)}">${esc(action.label)}</button>`;
+      }
+
+      function findInsightByKey(key) {
+        return allInsights.find((i) => insightKey(i) === key);
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (_) {}
+          ta.remove();
+          return ok;
+        }
+      }
+
+      function flashButton(btn, text) {
+        if (btn.dataset.busy) return;
+        btn.dataset.busy = "1";
+        const original = btn.textContent;
+        btn.textContent = text;
+        btn.classList.add("done-feedback");
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove("done-feedback");
+          delete btn.dataset.busy;
+        }, 1600);
+      }
+
+      document.addEventListener("click", async (ev) => {
+        const btn = ev.target.closest("[data-action]");
+        if (!btn) return;
+        const actionType = btn.dataset.action;
+
+        if (actionType === "copy") {
+          const item = findInsightByKey(btn.dataset.key);
+          const text = item ? templateFor(item) : null;
+          if (!text) return;
+          const ok = await copyText(text);
+          flashButton(btn, ok ? "¡Copiado! Pegalo donde quieras" : "No se pudo copiar");
+        }
+
+        if (actionType === "scroll") {
+          const target = document.getElementById(btn.dataset.target);
+          if (!target) return;
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          target.classList.remove("flash");
+          void target.offsetWidth;
+          target.classList.add("flash");
+          target.addEventListener(
+            "animationend",
+            () => target.classList.remove("flash"),
+            { once: true },
+          );
+        }
+      });
+
+      /* ---------- Tu plan de hoy ---------- */
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function planStorageKey() {
+        return `tusocio-plan-${getStoreId()}-${todayStr()}`;
+      }
+
+      function getDoneKeys() {
+        try {
+          return new Set(
+            JSON.parse(localStorage.getItem(planStorageKey()) || "[]"),
+          );
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function saveDoneKeys(set) {
+        try {
+          localStorage.setItem(planStorageKey(), JSON.stringify([...set]));
+        } catch (_) {}
+      }
+
+      function sortByPriority(items) {
+        return [...items].sort((a, b) => {
+          const pa = PRIORITY.indexOf(a.insight_type);
+          const pb = PRIORITY.indexOf(b.insight_type);
+          return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+        });
+      }
+
+      function pickPlan() {
+        // Una idea por tipo, en orden de prioridad, máximo 3 pasos.
+        const seen = new Set();
+        const plan = [];
+        for (const item of sortByPriority(allInsights)) {
+          if (seen.has(item.insight_type)) continue;
+          seen.add(item.insight_type);
+          plan.push(item);
+          if (plan.length === 3) break;
+        }
+        return plan;
+      }
+
+      function updatePlanProgress() {
+        const el = document.getElementById("planProgress");
+        const steps = document.querySelectorAll("#planList .plan-step");
+        if (!steps.length) {
+          el.hidden = true;
+          return;
+        }
+        const done = document.querySelectorAll(
+          "#planList .plan-step.is-done",
+        ).length;
+        el.hidden = false;
+        el.classList.toggle("all-done", done === steps.length);
+        el.textContent =
+          done === steps.length
+            ? "¡Listo por hoy!"
+            : `Hiciste ${done} de ${steps.length}`;
+      }
+
+      function renderPlan({ animate = false } = {}) {
+        const list = document.getElementById("planList");
+        const plan = pickPlan();
+        const animClass = animate ? "card-fade" : "";
+
+        if (!plan.length) {
+          list.innerHTML = `<li class="empty ${animClass}" style="padding: 18px">Todavía no hay pasos para hoy. Tocá <strong>Actualizar ventas</strong> y después <strong>Actualizar consejos</strong>.</li>`;
+          updatePlanProgress();
+          return;
+        }
+
+        const done = getDoneKeys();
+        list.innerHTML = plan
+          .map((item, idx) => {
+            const key = insightKey(item);
+            const isDone = done.has(key);
+            const { action } = splitAdvice(item.description);
+            const delay = animate
+              ? ` style="animation-delay:${idx * 0.06}s"`
+              : "";
+            return `
+          <li class="plan-step ${isDone ? "is-done" : ""} ${animClass}"${delay}>
+            <input type="checkbox" class="plan-check" data-key="${esc(key)}" ${isDone ? "checked" : ""} aria-label="Marcar paso ${idx + 1} como hecho" />
+            <span class="plan-num">${idx + 1}</span>
+            <div class="plan-step-text">
+              <strong>${esc(shortAction(action))}</strong>
+              <span>${esc(item.title)}</span>
+            </div>
+            <div class="plan-step-action">${actionButtonHtml(item, { small: true })}</div>
+          </li>`;
+          })
+          .join("");
+        updatePlanProgress();
+      }
+
+      document.getElementById("planList").addEventListener("change", (ev) => {
+        const check = ev.target.closest(".plan-check");
+        if (!check) return;
+        const done = getDoneKeys();
+        if (check.checked) done.add(check.dataset.key);
+        else done.delete(check.dataset.key);
+        saveDoneKeys(done);
+        check.closest(".plan-step").classList.toggle("is-done", check.checked);
+        updatePlanProgress();
+      });
+
+      /* ---------- Tarjetas de ideas ---------- */
+
       function setFilter(type, btn) {
+        if (currentFilter === type) return;
         currentFilter = type;
         document
           .querySelectorAll(".filter-btn")
           .forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        renderInsights();
+        renderInsights({ animate: true });
       }
 
       function badgeLabel(type) {
         if (type === "bundle") return "Idea de combo";
         if (type === "vip") return "Tus mejores clientes";
-        if (type === "friction") return "Atención rápida";
+        if (type === "friction") return "Pedidos sin pagar";
+        if (type === "product_star") return "Producto estrella";
+        if (type === "product_dormant") return "Productos quietos";
+        if (type === "recompra") return "Clientes para recuperar";
         return "Sugerencia";
       }
 
-      function renderInsights() {
+      function emptyFilterText() {
+        if (!allInsights.length)
+          return "Todavía no hay ideas. Tocá <strong>Actualizar consejos</strong> para generarlas.";
+        if (currentFilter === "pedidos")
+          return "¡Bien! No tenés pedidos esperando el pago.";
+        return "No hay ideas de este tipo por ahora. Probá con <strong>Todas</strong>.";
+      }
+
+      function templateHtmlFor(item) {
+        const template = templateFor(item);
+        if (!template) return "";
+        const primary = primaryActionFor(item);
+        if (primary && primary.kind === "copy") {
+          return `<details class="template"><summary>Ver el texto antes de copiarlo</summary><div class="template-box">${esc(template)}</div></details>`;
+        }
+        return `<details class="template"><summary>Ver un mensaje para mandarles</summary><div class="template-box">${esc(template)}<br /><button type="button" class="small" data-action="copy" data-key="${esc(insightKey(item))}">Copiar mensaje</button></div></details>`;
+      }
+
+      function renderInsights({ animate = false } = {}) {
         const grid = document.getElementById("insightsGrid");
-        const filtered =
-          currentFilter === "all"
-            ? allInsights
-            : allInsights.filter((i) => i.insight_type === currentFilter);
+        const group = FILTER_GROUPS[currentFilter];
+        const filtered = sortByPriority(
+          group
+            ? allInsights.filter((i) => group.includes(i.insight_type))
+            : allInsights,
+        );
+
+        const animClass = animate ? "card-fade" : "";
 
         if (!filtered.length) {
-          grid.innerHTML = `<div class="empty">No hay consejos en este filtro todavía. Tocá <strong>Actualizar consejos</strong> para generarlos.</div>`;
+          grid.innerHTML = `<div class="empty ${animClass}">${emptyFilterText()}</div>`;
           return;
         }
 
         grid.innerHTML = filtered
-          .map(
-            (item) => `
-        <article class="card">
+          .map((item) => {
+            const { why, action } = splitAdvice(item.description);
+            const steps = actionSteps(action);
+            const todoHtml = steps
+              ? `<ol class="todo-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`
+              : `<h3>${esc(action)}</h3>`;
+
+            return `
+        <article class="card ${animClass}">
           <div>
-            <span class="badge ${item.insight_type}">${badgeLabel(item.insight_type)}</span>
-            <h3>${item.title}</h3>
-            <p>${item.description}</p>
+            <span class="badge ${esc(item.insight_type)}">${esc(badgeLabel(item.insight_type))}</span>
+            <span class="todo-label">Hacé esto hoy</span>
+            ${todoHtml}
+            <div class="why">
+              <b>Por qué:</b> ${esc(item.title)}.${why ? ` ${esc(why)}` : ""}
+              ${item.metric_value ? `<br /><span class="metric-pill">${esc(item.metric_value)}</span>` : ""}
+            </div>
           </div>
-          ${item.metric_value ? `<div class="metric-pill">${item.metric_value}</div>` : ""}
-        </article>
-      `,
-          )
+          <div class="card-actions">
+            ${actionButtonHtml(item)}
+            ${templateHtmlFor(item)}
+          </div>
+        </article>`;
+          })
           .join("");
       }
 
-      function renderCustomers(customers) {
-        const tbody = document.getElementById("customersTableBody");
-        if (!customers.length) {
-          tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Aún no hay clientes sincronizados.</td></tr>`;
+      /* ---------- Productos ---------- */
+
+      function renderProductList(containerId, products, emptyText, mode) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+
+        if (!products || !products.length) {
+          el.innerHTML = `<div class="empty" style="padding: 18px;">${emptyText}</div>`;
           return;
         }
 
-        tbody.innerHTML = customers
-          .slice(0, 10)
-          .map(
-            (c) => `
-        <tr>
-          <td><strong>${c.name || "Cliente sin nombre"}</strong></td>
-          <td>${c.phone || "—"}</td>
-          <td>${c.email || "—"}</td>
-          <td>${c.orders_count}</td>
-          <td>$${Number(c.total_spent || 0).toLocaleString("es-AR")}</td>
-        </tr>
-      `,
-          )
+        el.innerHTML = products
+          .map((p, idx) => {
+            const tip =
+              mode === "star"
+                ? idx === 0
+                  ? "Ponelo primero en tu tienda y en tus historias"
+                  : "Mostralo en tu próxima publicación"
+                : "Sumalo a un combo o a una promo de 48 hs";
+
+            const detalle =
+              mode === "star"
+                ? `${Number(p.units_sold || 0)} vendido(s) · $${Number(p.revenue || 0).toLocaleString("es-AR")} en ventas`
+                : `Sin ventas en 30 días · $${Number(p.price || 0).toLocaleString("es-AR")}`;
+
+            const imgHtml = p.image_url
+              ? `<img class="prod-thumb" src="${esc(p.image_url)}" alt="${esc(p.name)}" onerror="this.style.display='none'" />`
+              : `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:#6b7280;">Sin foto</div>`;
+
+            return `
+          <div class="prod-item">
+            ${imgHtml}
+            <div class="prod-info">
+              <div class="prod-title">${esc(p.name || "Producto sin nombre")}</div>
+              <span class="prod-tip">→ ${tip}</span>
+              <div class="prod-meta">${detalle}</div>
+            </div>
+          </div>
+        `;
+          })
           .join("");
       }
 
-      async function loadDashboard() {
+      /* ---------- Carga de datos ---------- */
+
+      async function loadDashboard({ resetKpiAnim = false } = {}) {
         const storeId = getStoreId();
         if (!storeId) return;
         updateCsvLink();
-        setStatus(`Mostrando información de la tienda ${storeId}`);
+
+        if (resetKpiAnim) {
+          kpisAnimatedOnce = false;
+          cardsAnimatedOnce = false;
+          document.querySelectorAll("#kpiRow .kpi").forEach((el) => {
+            el.classList.remove("kpi-enter");
+            el.style.animationDelay = "";
+          });
+        }
 
         try {
-          const [insRes, custRes] = await Promise.all([
+          const [insRes, custRes, perfRes, inactRes] = await Promise.all([
             fetch(`/insights/${storeId}`),
             fetch(`/customers/${storeId}/top`),
+            fetch(`/products/${storeId}/performance`),
+            fetch(`/customers/${storeId}/inactive`).catch(() => null),
           ]);
-          const insData = await insRes.json();
-          const custData = await custRes.json();
+
+          const insData = insRes.ok ? await insRes.json() : { insights: [] };
+          const custData = custRes.ok
+            ? await custRes.json()
+            : { customers: [] };
+          const perfData = perfRes.ok
+            ? await perfRes.json()
+            : { stars: [], dormant: [] };
+          const inactData =
+            inactRes && inactRes.ok ? await inactRes.json() : null;
+
+          const detectedName =
+            insData.store_name || custData.store_name || perfData.store_name;
+          if (detectedName) {
+            document.getElementById("storeNameDisplay").textContent =
+              detectedName;
+          }
 
           allInsights = insData.insights || [];
           const customers = custData.customers || [];
@@ -502,40 +1577,70 @@
           document.getElementById("kpiRevenue").textContent =
             `$${totalRevenue.toLocaleString("es-AR")}`;
 
-          renderInsights();
-          renderCustomers(customers);
+          document.getElementById("vipContext").textContent = customers.length
+            ? `La lista tiene ${customers.length} cliente(s), de quien más te compró a quien menos.`
+            : "";
+          const inactiveCount = inactData
+            ? (inactData.customers || []).length
+            : null;
+          document.getElementById("recompraContext").textContent =
+            inactiveCount === null
+              ? ""
+              : inactiveCount
+                ? `Hoy son ${inactiveCount} persona(s) para invitar a volver.`
+                : "Por ahora nadie lleva tanto tiempo sin comprar. ¡Bien ahí!";
+
+          // La animación de entrada corre solo la primera vez (o al cambiar
+          // de tienda). Las actualizaciones parciales no la repiten.
+          const animateCards = !cardsAnimatedOnce;
+          cardsAnimatedOnce = true;
+
+          runKpiAnimationOnce();
+          renderPlan({ animate: animateCards });
+          renderInsights({ animate: animateCards });
+          renderProductList(
+            "starProductsList",
+            perfData.stars,
+            "Todavía no hay ventas para marcar un producto estrella.",
+            "star",
+          );
+          renderProductList(
+            "dormantProductsList",
+            perfData.dormant,
+            "¡Genial! Todos tus productos se vendieron en los últimos 30 días.",
+            "dormant",
+          );
         } catch (err) {
           setStatus(
-            "No se pudo conectar con el servidor. Revisá que FastAPI esté corriendo.",
+            "No pudimos conectarnos con tu socio. Revisá que el servidor esté prendido y probá de nuevo.",
           );
         }
       }
 
       async function syncStore() {
+        if (isBusy) return;
         const storeId = getStoreId();
-        const btn = document.getElementById("btnSync");
-        btn.disabled = true;
-        setStatus("Trayendo tus últimas ventas desde Tiendanube...");
+        setLoadingState(true);
         try {
           const res = await fetch(`/sync/${storeId}`, { method: "POST" });
           const data = await res.json();
           if (!res.ok) throw new Error(data.detail || "No se pudo actualizar");
+          await loadDashboard({ resetKpiAnim: false });
+          playCheckSound();
           setStatus(
-            `Ventas actualizadas: ${data.products_synced} productos y ${data.orders_synced} pedidos.`,
+            `Ventas actualizadas: ${data.products_synced} productos y ${data.orders_synced} pedidos. Tocá "Actualizar consejos" para ver ideas nuevas.`,
           );
-          await loadDashboard();
         } catch (err) {
           setStatus(`Error: ${err.message}`);
         } finally {
-          btn.disabled = false;
+          setLoadingState(false);
         }
       }
 
       async function generateInsights() {
+        if (isBusy) return;
         const storeId = getStoreId();
-        const btn = document.getElementById("btnGenerate");
-        btn.disabled = true;
-        setStatus("Analizando tus ventas para armar nuevos consejos...");
+        setLoadingState(true);
         try {
           const res = await fetch(`/insights/${storeId}/generate`, {
             method: "POST",
@@ -545,18 +1650,19 @@
             throw new Error(
               data.detail || "No se pudieron generar los consejos",
             );
+          await loadDashboard({ resetKpiAnim: false });
+          playCheckSound();
           setStatus(
-            `Listo: tenés ${data.insights_generated} consejo(s) actualizado(s).`,
+            `Listo: tenés ${data.insights_generated} idea(s) para hoy. Arrancá por "Tu plan de hoy".`,
           );
-          await loadDashboard();
         } catch (err) {
           setStatus(`Error: ${err.message}`);
         } finally {
-          btn.disabled = false;
+          setLoadingState(false);
         }
       }
 
-      loadDashboard();
+      loadDashboard({ resetKpiAnim: true });
     </script>
   </body>
 </html>
