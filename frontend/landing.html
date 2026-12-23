@@ -1,30 +1,43 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2c323b" />
     <title>tu socio — Tus ventas, convertidas en acciones simples para hoy</title>
     <meta
       name="description"
       content="tu socio mira las ventas de tu tienda Tiendanube y te dice qué hacer hoy para vender más, en pasos simples."
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap"
+    />
+    <script>
+      // Solo escondemos lo que después aparece si hay JavaScript.
+      document.documentElement.classList.add("js");
+    </script>
     <style>
       :root {
-        --bg: #f8fafc;
-        --card: #ffffff;
-        --border: #e5e7eb;
-        --text: #111827;
-        --muted: #6b7280;
-        --primary: #2563eb;
-        --primary-hover: #1d4ed8;
-        --soft: #eff6ff;
-        --ok: #059669;
-        --ok-soft: #ecfdf5;
-        --bundle-bg: #eef2ff;
-        --bundle-text: #3730a3;
-        --friction-bg: #fff7ed;
-        --friction-text: #9a3412;
-        --shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        color-scheme: dark;
+        --bg: #24282f;
+        --bg-deep: #1f2228;
+        --surface: rgba(226, 238, 246, 0.06);
+        --raised: rgba(226, 238, 246, 0.09);
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.24);
+        --text: #e7e8e5;
+        --soft: #c6c9cb;
+        --muted: #a7abb0;
+        --accent: #a5cfc5;
+        --accent-hover: #b7dad1;
+        --on-accent: #1d2b28;
+        --amber: #dfbb88;
+        --blue: #9bc1da;
+        --pink: #d6b4cd;
+        --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
       }
 
       * {
@@ -35,55 +48,69 @@
 
       html {
         scroll-behavior: smooth;
+        background: var(--bg);
       }
 
       body {
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
         background: var(--bg);
         color: var(--text);
-        line-height: 1.55;
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
       }
 
-      .wrap {
-        max-width: 1060px;
-        margin: 0 auto;
-        padding: 0 20px;
-      }
-
-      a {
+      button {
+        font: inherit;
         color: inherit;
       }
 
-      /* Animaciones (una sola vez al aparecer) */
-      @keyframes quickFadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 8px;
       }
 
-      .reveal {
+      .wrap {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 clamp(20px, 4vw, 56px);
+      }
+
+      h1,
+      h2,
+      h3,
+      .logo {
+        word-spacing: 0.07em;
+        text-wrap: balance;
+      }
+
+      h2 {
+        font-size: clamp(26px, 3vw, 38px);
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        color: var(--muted);
+        margin-top: 12px;
+        max-width: 48ch;
+      }
+
+      /* Aparición suave: una sola vez por elemento */
+      .js .reveal {
         opacity: 0;
+        transform: translateY(26px);
+        transition:
+          opacity 0.9s var(--ease) var(--d, 0s),
+          transform 1.1s var(--ease) var(--d, 0s);
       }
 
-      .reveal.is-visible {
-        animation: quickFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-        .reveal,
-        .reveal.is-visible {
-          opacity: 1;
-          animation: none;
-        }
+      .js .reveal.is-visible {
+        opacity: 1;
+        transform: none;
       }
 
       /* Botones */
@@ -91,43 +118,44 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        padding: 13px 22px;
+        padding: 14px 24px;
         border-radius: 12px;
         font-size: 15px;
         font-weight: 700;
         text-decoration: none;
-        border: 1px solid var(--border);
-        background: #fff;
-        color: var(--text);
+        white-space: nowrap;
+        background: var(--accent);
+        color: var(--on-accent);
         transition:
-          background-color 0.15s ease,
-          border-color 0.15s ease;
+          background-color 0.3s ease,
+          transform 0.3s var(--ease);
       }
 
-      .btn:hover {
-        background: #f3f4f6;
+      .btn:hover,
+      .lens .btn[data-hover] {
+        background: var(--accent-hover);
       }
 
-      .btn.primary {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: #fff;
+      .btn:active {
+        transform: scale(0.98);
       }
 
-      .btn.primary:hover {
-        background: var(--primary-hover);
+      .btn.quiet {
+        padding: 9px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--surface);
+        color: var(--text);
       }
 
-      .btn.small {
-        padding: 8px 14px;
-        font-size: 13.5px;
-        border-radius: 10px;
+      .btn.quiet:hover,
+      .lens .btn.quiet[data-hover] {
+        background: var(--raised);
       }
 
       /* Barra superior */
       .topbar {
-        padding: 18px 0;
+        padding: 22px 0;
       }
 
       .topbar .wrap {
@@ -138,852 +166,920 @@
       }
 
       .logo {
-        font-size: 22px;
+        font-size: 21px;
         font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #0f172a;
+        letter-spacing: -0.03em;
+        color: var(--text);
         text-decoration: none;
-        text-transform: lowercase;
       }
 
-      /* Hero */
+      /* Portada */
       .hero {
-        padding: 34px 0 56px;
+        padding: clamp(36px, 7vh, 84px) 0 calc(clamp(64px, 11vh, 120px) + 36px);
       }
 
       .hero .wrap {
         display: grid;
-        grid-template-columns: 1.1fr 1fr;
-        gap: 40px;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: clamp(32px, 5vw, 80px);
         align-items: center;
       }
 
-      .eyebrow {
-        display: inline-block;
-        font-size: 12.5px;
-        font-weight: 700;
-        color: var(--primary);
-        background: var(--soft);
-        padding: 5px 12px;
-        border-radius: 999px;
-        margin-bottom: 14px;
+      .hero-text {
+        text-align: left;
       }
 
       .hero h1 {
-        font-size: 42px;
+        font-size: clamp(34px, 4.3vw, 56px);
         line-height: 1.12;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        color: #0f172a;
+        font-weight: 700;
+        letter-spacing: -0.03em;
       }
 
-      .hero h1 em {
-        font-style: normal;
-        color: var(--primary);
+      .hero h1 span {
+        display: block;
+        color: var(--muted);
       }
 
       .hero-sub {
-        font-size: 18px;
-        color: #374151;
-        margin-top: 16px;
-        max-width: 520px;
+        font-size: clamp(16px, 1.3vw, 18px);
+        color: var(--soft);
+        margin-top: 22px;
+        max-width: 52ch;
       }
 
-      .hero-ctas {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 26px;
+      .hero .btn {
+        margin-top: 32px;
       }
 
       .hero-note {
-        font-size: 13px;
+        font-size: 14px;
         color: var(--muted);
-        margin-top: 12px;
+        margin-top: 14px;
       }
 
-      /* Mini panel de ejemplo */
+      /* Plan de ejemplo de la portada */
       .mock {
-        background: var(--card);
-        border: 1px solid #c7d7fe;
-        border-radius: 20px;
-        padding: 22px;
-        box-shadow: 0 18px 50px rgba(37, 99, 235, 0.12);
+        background: var(--surface);
+        border-radius: 22px;
+        padding: 26px 14px 14px;
+        box-shadow: 0 30px 70px -30px rgba(12, 13, 16, 0.55);
       }
 
-      .mock-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 14px;
-      }
-
-      .mock-head strong {
-        font-size: 17px;
-        color: #0f172a;
-      }
-
-      .mock-pill {
-        font-size: 12px;
+      .mock-title {
+        font-size: 18px;
         font-weight: 700;
-        color: var(--primary);
-        background: var(--soft);
-        padding: 3px 10px;
-        border-radius: 999px;
+        padding: 0 14px 14px;
       }
 
-      .mock-steps {
+      .mock ol {
         list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
       }
 
-      .mock-step {
+      .mock li {
         display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border: 1px solid #eef2f7;
+        gap: 14px;
+        padding: 16px 14px;
         border-radius: 14px;
-        background: #fbfdff;
       }
 
-      .mock-step.done {
-        background: #f6fbf8;
-        opacity: 0.75;
+      .mock li.next {
+        background: var(--raised);
       }
 
-      .mock-step.done b {
+      .mock b {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+
+      .mock small {
+        display: block;
+        font-size: 13.5px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .mock li.done b {
+        color: var(--muted);
         text-decoration: line-through;
+        text-decoration-color: var(--line-strong);
       }
 
       .tick {
         width: 22px;
         height: 22px;
-        border-radius: 6px;
-        border: 2px solid #cbd5e1;
+        margin-top: 1px;
+        border-radius: 50%;
+        border: 1.5px solid var(--line-strong);
         flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        font-weight: 800;
-        color: #fff;
       }
 
-      .mock-step.done .tick {
-        background: var(--ok);
-        border-color: var(--ok);
-      }
-
-      .mock-step div {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .mock-step b {
-        display: block;
-        font-size: 14px;
-        color: #0f172a;
-      }
-
-      .mock-step div span {
-        display: block;
-        font-size: 12px;
-        color: var(--muted);
-      }
-
-      .mock-btn {
-        font-size: 12px;
-        font-weight: 700;
-        color: #fff;
-        background: var(--primary);
-        padding: 6px 10px;
-        border-radius: 8px;
-        white-space: nowrap;
+      .done .tick {
+        border-color: var(--accent);
+        background: var(--accent)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d2b28' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E")
+          center / contain;
       }
 
       /* Secciones */
       section.block {
-        padding: 56px 0;
+        padding: clamp(64px, 11vh, 120px) 0;
       }
 
-      section.block.alt {
-        background: #ffffff;
-        border-top: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
+      /* La portada queda quieta y el resto sube por encima */
+      .stack {
+        position: relative;
       }
 
-      .block-head {
-        max-width: 640px;
-        margin-bottom: 30px;
+      .cover {
+        position: sticky;
+        top: var(--cover-top, 0px);
+        background:
+          radial-gradient(
+            80% 90% at 88% 10%,
+            rgba(110, 146, 160, 0.2),
+            transparent 70%
+          ),
+          linear-gradient(165deg, #2f3742 0%, #262b32 55%, #1f2329 100%);
       }
 
-      .block-head h2 {
-        font-size: 30px;
-        line-height: 1.2;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #0f172a;
+      .cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #0f1114;
+        opacity: var(--shade, 0);
+        pointer-events: none;
       }
 
-      .block-head p {
-        font-size: 16px;
-        color: var(--muted);
-        margin-top: 8px;
+      .sheet {
+        position: relative;
+        margin-top: -36px;
+        border-radius: 36px 36px 0 0;
+        background:
+          radial-gradient(
+            900px 700px at 8% 0,
+            rgba(110, 146, 160, 0.14),
+            transparent 70%
+          ),
+          linear-gradient(180deg, #2d343e 0, #252a31 1100px, #1c1f24 100%);
+        box-shadow: 0 -24px 60px -20px rgba(8, 9, 12, 0.55);
       }
 
-      /* Cómo funciona */
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-        counter-reset: paso;
-      }
-
-      .step {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 22px;
-        box-shadow: var(--shadow);
-      }
-
-      .step-num {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: var(--soft);
-        color: var(--primary);
-        font-weight: 800;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 12px;
-      }
-
-      .step h3 {
-        font-size: 17px;
-        color: #0f172a;
-      }
-
-      .step p {
-        font-size: 14.5px;
-        color: #4b5563;
-        margin-top: 6px;
-      }
-
-      /* Ejemplos de tarjetas */
-      .examples {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
-      }
-
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: var(--shadow);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-      }
-
-      .badge {
-        display: inline-block;
-        font-size: 12px;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-        width: fit-content;
-      }
-
-      .badge.bundle {
-        background: var(--bundle-bg);
-        color: var(--bundle-text);
-      }
-      .badge.recompra {
-        background: #e0f2fe;
-        color: #075985;
-      }
-      .badge.friction {
-        background: var(--friction-bg);
-        color: var(--friction-text);
-      }
-      .badge.product_dormant {
-        background: #f3e8ff;
-        color: #6b21a8;
-      }
-
-      .todo-label {
-        display: block;
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--primary);
-        margin-top: 12px;
-      }
-
-      .card h3 {
-        font-size: 16.5px;
-        line-height: 1.4;
-        color: #0f172a;
-        margin-top: 4px;
-      }
-
-      .why {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px dashed var(--border);
-        font-size: 13px;
-        color: var(--muted);
-      }
-
-      .why b {
-        color: #374151;
-        font-weight: 600;
-      }
-
-      .fake-btn {
-        display: block;
-        text-align: center;
-        font-size: 14px;
-        font-weight: 600;
-        color: #fff;
-        background: var(--primary);
-        border-radius: 10px;
-        padding: 10px 14px;
-      }
-
-      /* Antes y después */
-      .compare {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        gap: 18px;
-        align-items: stretch;
-      }
-
-      .compare-col {
-        border-radius: 18px;
-        padding: 24px;
-      }
-
-      .compare-col h3 {
-        font-size: 13px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 14px;
-      }
-
-      .before {
-        background: #f1f5f9;
-        border: 1px solid var(--border);
-      }
-
-      .before h3 {
-        color: var(--muted);
-      }
-
-      .numbers {
+      /* Situaciones */
+      .cases {
         list-style: none;
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: clamp(28px, 4vh, 44px);
       }
 
-      .numbers li {
-        background: #fff;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 10px 12px;
-        font-size: 12px;
-        color: var(--muted);
+      .case {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 28px 26px 30px;
       }
 
-      .numbers li b {
-        display: block;
-        font-size: 18px;
-        color: #64748b;
+      .case svg {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: var(--tone);
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
 
-      .before-q {
-        font-size: 14px;
-        color: var(--muted);
-        margin-top: 14px;
-        font-style: italic;
+      .case h3 {
+        margin-top: 18px;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
       }
 
-      .arrow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 28px;
-        color: var(--primary);
-        font-weight: 800;
-      }
-
-      .after {
-        background: #fff;
-        border: 2px solid #c7d7fe;
-        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.08);
-      }
-
-      .after h3 {
-        color: var(--primary);
-      }
-
-      .after ol {
-        padding-left: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .after li {
+      .case p {
+        margin-top: 8px;
         font-size: 15px;
-        font-weight: 700;
-        color: #0f172a;
-      }
-
-      .after li span {
-        display: block;
-        font-size: 12.5px;
-        font-weight: 500;
         color: var(--muted);
       }
 
-      /* Beneficios */
-      .benefits {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
+      .answer {
+        margin-top: clamp(56px, 9vh, 96px);
       }
 
-      .benefit {
-        padding: 4px 2px;
-      }
-
-      .benefit h3 {
-        font-size: 16px;
-        color: #0f172a;
-      }
-
-      .benefit p {
-        font-size: 14.5px;
-        color: #4b5563;
-        margin-top: 4px;
-      }
-
-      /* Preguntas */
-      .faq {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        max-width: 760px;
-      }
-
-      .faq details {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 16px 20px;
-      }
-
-      .faq summary {
-        cursor: pointer;
+      .answer h3 {
+        font-size: clamp(30px, 4vw, 50px);
+        line-height: 1.15;
         font-weight: 700;
-        font-size: 15.5px;
-        color: #0f172a;
+        letter-spacing: -0.025em;
+        color: var(--accent);
+      }
+
+      .answer p {
+        margin-top: 14px;
+        font-size: clamp(18px, 1.7vw, 22px);
+        line-height: 1.45;
+        color: var(--soft);
+        max-width: 40ch;
+      }
+
+      /* Título a la izquierda, contenido a la derecha */
+      .split {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        gap: clamp(32px, 6vw, 96px);
+        align-items: start;
+      }
+
+      .split-head {
+        position: sticky;
+        top: 56px;
+      }
+
+      /* Cómo funciona: la línea baja de punto en punto */
+      .path {
         list-style: none;
+      }
+
+      .path-step {
+        --at: calc(var(--n) * 0.75s);
+        position: relative;
+        padding: 0 0 clamp(44px, 7vh, 68px) 42px;
+      }
+
+      .path-step:last-child {
+        padding-bottom: 8px;
+      }
+
+      .path-step::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .path-step::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 30px;
+        bottom: -2px;
+        width: 2px;
+        border-radius: 2px;
+        background: var(--accent);
+        transform-origin: top;
+      }
+
+      .path-card {
+        transition:
+          opacity 1s ease calc(var(--at) + 0.1s),
+          transform 1.1s var(--ease) calc(var(--at) + 0.1s);
+      }
+
+      .js .path-step::before {
+        transform: scale(0);
+        transition: transform 0.5s var(--ease) var(--at);
+      }
+
+      .js .path-step::after {
+        transform: scaleY(0);
+        transition: transform 0.6s linear calc(var(--at) + 0.2s);
+      }
+
+      .js .path-card {
+        opacity: 0;
+        transform: translateX(-44px);
+      }
+
+      .js .path.is-visible .path-step::before,
+      .js .path.is-visible .path-step::after,
+      .js .path.is-visible .path-card {
+        opacity: 1;
+        transform: none;
+      }
+
+      .path-step h3 {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .path-step p {
+        color: var(--muted);
+        margin-top: 6px;
+        max-width: 54ch;
+      }
+
+      /* Desplegables */
+      .fold-item {
+        border-radius: 16px;
+        transition: background-color 0.45s ease;
+      }
+
+      .fold-item.is-open {
+        background: var(--surface);
+      }
+
+      .fold-item h3 {
+        font-size: inherit;
+      }
+
+      .fold-btn {
+        width: 100%;
         display: flex;
-        justify-content: space-between;
-        gap: 12px;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        border: 0;
+        border-radius: 16px;
+        background: transparent;
+        text-align: left;
+        font-size: 16.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
       }
 
-      .faq summary::-webkit-details-marker {
-        display: none;
+      .fold-item:not(.is-open) .fold-btn:hover,
+      .lens .fold-item:not(.is-open) .fold-btn[data-hover] {
+        background: var(--surface);
       }
 
-      .faq summary::after {
-        content: "+";
-        color: var(--primary);
-        font-weight: 800;
+      .fold-btn > span:first-of-type {
+        flex: 1;
       }
 
-      .faq details[open] summary::after {
-        content: "–";
+      .fold-btn small {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--tone, var(--muted));
       }
 
-      .faq details p {
-        font-size: 14.5px;
-        color: #4b5563;
-        margin-top: 8px;
+      .chev {
+        width: 10px;
+        height: 10px;
+        margin: -5px 4px 0 0;
+        border-right: 2px solid var(--muted);
+        border-bottom: 2px solid var(--muted);
+        transform: rotate(45deg);
+        flex-shrink: 0;
+        transition: transform 0.5s var(--ease);
+      }
+
+      .is-open .chev {
+        transform: translateY(5px) rotate(225deg);
+      }
+
+      .fold {
+        display: grid;
+        grid-template-rows: 1fr;
+      }
+
+      .fold > div {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .js .fold {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          grid-template-rows 0.55s var(--ease),
+          opacity 0.4s ease,
+          visibility 0s 0.55s;
+      }
+
+      .js .is-open > .fold {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0s, 0.08s, 0s;
+      }
+
+      .fold-body {
+        padding: 0 20px 22px;
+        color: var(--soft);
+        font-size: 15.5px;
+        max-width: 62ch;
+      }
+
+      .message {
+        margin-top: 14px;
+        padding: 14px 18px;
+        border-radius: 4px 16px 16px 16px;
+        background: var(--raised);
+        color: var(--text);
+        font-size: 15px;
+      }
+
+      .tone-amber {
+        --tone: var(--amber);
+      }
+      .tone-blue {
+        --tone: var(--blue);
+      }
+      .tone-pink {
+        --tone: var(--pink);
+      }
+      .tone-accent {
+        --tone: var(--accent);
       }
 
       /* Cierre */
-      .final {
-        padding: 60px 0 70px;
-      }
-
       .final-box {
-        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
-        border-radius: 24px;
-        padding: 42px 36px;
-        color: #fff;
-        text-align: center;
+        background: var(--surface);
+        border-radius: 26px;
+        padding: clamp(32px, 5vw, 64px);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 28px;
       }
 
-      .final-box h2 {
-        font-size: 30px;
-        line-height: 1.2;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-      }
-
-      .final-box p {
-        font-size: 16px;
-        opacity: 0.9;
-        margin-top: 8px;
-      }
-
-      .final-box .btn {
-        margin-top: 22px;
-        background: #fff;
-        color: var(--primary);
-        border-color: #fff;
-      }
-
-      .final-box .btn:hover {
-        background: #eff6ff;
+      .final {
+        padding: 0 0 72px;
       }
 
       footer {
-        padding: 0 0 40px;
-        font-size: 13px;
+        border-top: 1px solid var(--line);
+        padding: 44px 0 52px;
+        font-size: 15px;
         color: var(--muted);
-        text-align: center;
       }
 
-      @media (max-width: 860px) {
-        .hero .wrap {
-          grid-template-columns: 1fr;
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 28px 48px;
+      }
+
+      footer p {
+        margin-top: 6px;
+      }
+
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+      }
+
+      footer nav a {
+        color: var(--soft);
+        font-weight: 600;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      footer nav a:hover,
+      .lens footer nav a[data-hover] {
+        color: var(--accent);
+      }
+
+      /* Gota de agua que sigue al puntero. No recibe clics. */
+      .lens {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 20;
+        width: 42px;
+        height: 42px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .lens.on {
+        opacity: 1;
+      }
+
+      .lens-glass {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      /* Relieve: brillo arriba, reflejo abajo y borde apenas iluminado */
+      .lens::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            ellipse 26% 17% at 34% 24%,
+            rgba(255, 255, 255, 0.62),
+            transparent
+          ),
+          radial-gradient(
+            circle at 68% 82%,
+            rgba(214, 238, 240, 0.24),
+            transparent 42%
+          );
+        box-shadow:
+          inset 0 0 0 1px rgba(232, 246, 247, 0.26),
+          inset 1px 2px 3px rgba(255, 255, 255, 0.3),
+          inset -2px -4px 7px rgba(8, 12, 16, 0.32),
+          0 7px 14px -5px rgba(6, 8, 11, 0.6);
+      }
+
+      .lens .page {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+
+      .lens .cover,
+      .lens .split-head {
+        position: relative;
+      }
+
+      @media (max-width: 900px) {
+        .hero .wrap,
+        .split,
+        .cases {
+          grid-template-columns: minmax(0, 1fr);
         }
-        .hero h1 {
-          font-size: 34px;
-        }
-        .steps,
-        .benefits,
-        .examples {
-          grid-template-columns: 1fr;
-        }
-        .compare {
-          grid-template-columns: 1fr;
-        }
-        .arrow {
-          transform: rotate(90deg);
+        .split-head {
+          position: static;
         }
       }
 
-      @media (max-width: 480px) {
-        .hero h1 {
-          font-size: 29px;
-        }
-        .block-head h2,
-        .final-box h2 {
-          font-size: 24px;
-        }
-        .hero-ctas .btn {
+      @media (max-width: 700px) {
+        .hero .btn,
+        .final .btn {
           width: 100%;
         }
-        .mock-step {
-          flex-wrap: wrap;
+        .fold-btn {
+          padding: 16px 14px;
+        }
+        .fold-body {
+          padding: 0 14px 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+        }
+        .js .reveal,
+        .js .path-card,
+        .js .path-step::before,
+        .js .path-step::after {
+          opacity: 1;
+          transform: none;
+        }
+        .cover {
+          position: relative;
+          top: 0;
         }
       }
     </style>
   </head>
   <body>
+    <div class="page">
+    <div class="stack" id="stack">
+    <div class="cover" id="cover">
     <header class="topbar">
       <div class="wrap">
-        <a class="logo" href="#">tu socio</a>
-        <a class="btn small primary js-panel-link" href="/app"
-          >Ir a mi panel</a
-        >
+        <a class="logo js-home-link" href="/inicio">tu socio</a>
+        <a class="btn quiet js-panel-link" href="/app">Ir a mi panel</a>
       </div>
     </header>
 
-    <main>
       <section class="hero">
         <div class="wrap">
-          <div>
-            <span class="eyebrow">Para tiendas en Tiendanube</span>
-            <h1>
-              Dejá de mirar números sueltos.<br />
-              <em>Tu socio te dice qué hacer hoy</em> para vender más.
+          <div class="hero-text">
+            <h1 class="reveal">
+              <span>Dejá de mirar números sueltos.</span>
+              Tu socio te dice qué hacer hoy para vender más.
             </h1>
-            <p class="hero-sub">
-              Revisamos las ventas, los productos y los clientes de tu tienda y
-              te armamos un plan corto con pasos simples: a quién escribirle,
-              qué combo armar y qué producto empujar.
+            <p class="hero-sub reveal" style="--d: 0.12s">
+              Revisamos las ventas, los productos y los clientes de tu
+              Tiendanube y te armamos un plan corto: a quién escribirle, qué
+              combo armar y qué producto empujar.
             </p>
-            <div class="hero-ctas">
-              <a class="btn primary js-panel-link" href="/app"
-                >Ver mi plan de hoy</a
-              >
-              <a class="btn" href="#ejemplos">Ver ejemplos</a>
+            <div class="reveal" style="--d: 0.24s">
+              <a class="btn js-panel-link" href="/app">Ver mi plan de hoy</a>
+              <p class="hero-note">
+                No necesitás saber de datos ni de planillas.
+              </p>
             </div>
-            <p class="hero-note">
-              No necesitás saber de datos ni de planillas.
-            </p>
           </div>
 
-          <div class="mock reveal" aria-label="Ejemplo de plan del día">
-            <div class="mock-head">
-              <strong>Tu plan de hoy</strong>
-              <span class="mock-pill">Hiciste 1 de 3</span>
-            </div>
-            <ol class="mock-steps">
-              <li class="mock-step done">
-                <span class="tick">✓</span>
+          <div class="mock reveal" style="--d: 0.36s">
+            <p class="mock-title">Un plan de ejemplo</p>
+            <ol>
+              <li class="done">
+                <span class="tick" aria-hidden="true"></span>
                 <div>
                   <b>Escribile a quien dejó un pedido sin pagar</b>
-                  <span>3 pedidos esperando el pago</span>
+                  <small>Hecho</small>
                 </div>
               </li>
-              <li class="mock-step">
-                <span class="tick"></span>
+              <li class="next">
+                <span class="tick" aria-hidden="true"></span>
                 <div>
                   <b>Mandale un cupón a quien no volvió</b>
-                  <span>12 clientes hace más de 45 días que no compran</span>
+                  <small>La lista ya está lista para bajar</small>
                 </div>
-                <span class="mock-btn">Descargar lista</span>
               </li>
-              <li class="mock-step">
-                <span class="tick"></span>
+              <li>
+                <span class="tick" aria-hidden="true"></span>
                 <div>
                   <b>Ofrecé el mate y la bombilla juntos</b>
-                  <span>Se llevan juntos muy seguido</span>
+                  <small>Se llevan juntos muy seguido</small>
                 </div>
-                <span class="mock-btn">Copiar texto</span>
               </li>
             </ol>
           </div>
         </div>
       </section>
 
-      <section class="block alt" id="como-funciona">
+    </div>
+
+    <main class="sheet" id="sheet">
+      <section class="block" id="que-hacer">
         <div class="wrap">
-          <div class="block-head reveal">
-            <h2>De tus ventas a una acción concreta, en 3 pasos</h2>
-            <p>Sin tablas complicadas. Abrís, hacés y listo.</p>
+          <h2 class="reveal">Si te pasan estas situaciones:</h2>
+          <ul class="cases">
+            <li class="case tone-amber reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.5V12l3 2" />
+              </svg>
+              <h3>Te quedaron pedidos sin pagar</h3>
+              <p>
+                Eligieron, cargaron el pedido y no terminaron. No sabés si
+                escribirles ni qué decirles.
+              </p>
+            </li>
+            <li class="case tone-blue reveal" style="--d: 0.14s">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.7M4.5 4.5v4.2h4.200"
+                />
+              </svg>
+              <h3>Hay clientes que no volvieron</h3>
+              <p>
+                Te compraron una vez, quedaron contentos y no supiste más de
+                ellos.
+              </p>
+            </li>
+            <li class="case tone-pink reveal" style="--d: 0.28s">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 17l5.500-5.500 3.500 3.500L20 8M14.800 8H20v5.200" />
+              </svg>
+              <h3>No sabés cómo aumentar las ventas</h3>
+              <p>
+                Probás una cosa, después otra, y nunca queda claro por dónde
+                empezar.
+              </p>
+            </li>
+          </ul>
+          <div class="answer">
+            <h3 class="reveal">Entonces necesitás tu socio</h3>
+            <p class="reveal" style="--d: 0.14s">
+              Tu tienda te da pistas y tu socio las traduce para vos
+            </p>
           </div>
-          <div class="steps">
-            <div class="step reveal">
-              <span class="step-num">1</span>
+        </div>
+      </section>
+
+      <section class="block" id="como-funciona">
+        <div class="wrap split">
+          <div class="split-head reveal">
+            <h2>De tus ventas a una acción concreta</h2>
+            <p class="lead">Sin tablas complicadas. Abrís, hacés y listo.</p>
+          </div>
+          <ol class="path" data-reveal>
+            <li class="path-step" style="--n: 0">
+              <div class="path-card">
               <h3>Conectás tu tienda</h3>
               <p>
                 Tu socio lee tus productos, pedidos y clientes de Tiendanube.
                 Lo hacés una sola vez.
               </p>
-            </div>
-            <div class="step reveal">
-              <span class="step-num">2</span>
+              </div>
+            </li>
+            <li class="path-step" style="--n: 1">
+              <div class="path-card">
               <h3>Tu socio mira tus ventas</h3>
               <p>
                 Encuentra qué se vende junto, quién dejó de comprar, qué
                 pedidos quedaron sin pagar y qué productos están quietos.
               </p>
-            </div>
-            <div class="step reveal">
-              <span class="step-num">3</span>
+              </div>
+            </li>
+            <li class="path-step" style="--n: 2">
+              <div class="path-card">
               <h3>Recibís tu plan del día</h3>
               <p>
                 Cada idea viene con el paso a seguir y un botón para hacerlo:
                 bajar una lista, copiar un mensaje o ver los productos.
               </p>
-            </div>
-          </div>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <section class="block" id="ejemplos">
-        <div class="wrap">
-          <div class="block-head reveal">
-            <h2>Así se ven las ideas que te llegan</h2>
-            <p>
-              Primero lo que tenés que hacer. Después, en chiquito, por qué te
-              conviene.
+      <section class="block" id="ideas">
+        <div class="wrap split">
+          <div class="split-head reveal">
+            <h2>Así te llega cada idea</h2>
+            <p class="lead">
+              Primero lo que tenés que hacer. Al abrirla, por qué te conviene y
+              el texto para usar.
             </p>
           </div>
-          <div class="examples">
-            <article class="card reveal">
-              <div>
-                <span class="badge friction">Pedidos sin pagar</span>
-                <span class="todo-label">Hacé esto hoy</span>
-                <h3>
-                  Mandá un mensaje amable por WhatsApp para ayudarlos a
-                  terminar la compra.
-                </h3>
-                <div class="why">
-                  <b>Por qué:</b> tenés 3 pedidos esperando el pago. Es plata
-                  que ya casi entró.
+          <div class="reveal" data-folds>
+            <div class="fold-item tone-amber is-open">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="true">
+                  <span
+                    ><small>Pedidos sin pagar</small>Mandá un mensaje amable
+                    para ayudarlos a terminar la compra</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <div class="fold-body">
+                    Es plata que ya casi entró: eligieron, cargaron el pedido y
+                    les faltó pagar.
+                    <p class="message">
+                      ¡Hola! Vimos que tu pedido en nuestra tienda quedó
+                      pendiente de pago. ¿Tuviste algún problema para pagar? Si
+                      querés, te ayudamos a terminarlo.
+                    </p>
+                  </div>
                 </div>
               </div>
-              <span class="fake-btn">Copiar mensaje para enviar</span>
-            </article>
-
-            <article class="card reveal">
-              <div>
-                <span class="badge recompra">Clientes para recuperar</span>
-                <span class="todo-label">Hacé esto hoy</span>
-                <h3>
-                  Bajá la lista y mandales un cupón para que vuelvan a
-                  comprarte.
-                </h3>
-                <div class="why">
-                  <b>Por qué:</b> 12 personas ya te compraron y hace más de 45
-                  días que no vuelven.
-                </div>
-              </div>
-              <span class="fake-btn">Descargar clientes para recuperar</span>
-            </article>
-
-            <article class="card reveal">
-              <div>
-                <span class="badge bundle">Idea de combo</span>
-                <span class="todo-label">Hacé esto hoy</span>
-                <h3>Ofrecé el mate y la bombilla juntos como pack.</h3>
-                <div class="why">
-                  <b>Por qué:</b> la mayoría de quienes llevan el mate también
-                  se llevan la bombilla.
-                </div>
-              </div>
-              <span class="fake-btn">Copiar texto para redes</span>
-            </article>
-
-            <article class="card reveal">
-              <div>
-                <span class="badge product_dormant">Productos quietos</span>
-                <span class="todo-label">Hacé esto hoy</span>
-                <h3>
-                  Sumá la yerbera a un combo con tu producto más vendido.
-                </h3>
-                <div class="why">
-                  <b>Por qué:</b> no se vendió en los últimos 30 días y así la
-                  movés sin bajarle el precio.
-                </div>
-              </div>
-              <span class="fake-btn">Ver productos quietos</span>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="block alt">
-        <div class="wrap">
-          <div class="block-head reveal">
-            <h2>Lo mismo que ya sabés, pero convertido en qué hacer</h2>
-            <p>Los números siguen ahí, solo que ahora te dicen el próximo paso.</p>
-          </div>
-          <div class="compare">
-            <div class="compare-col before reveal">
-              <h3>Antes</h3>
-              <ul class="numbers">
-                <li><b>37</b>pedidos este mes</li>
-                <li><b>8%</b>sin pagar</li>
-                <li><b>$412.300</b>vendidos</li>
-                <li><b>64</b>clientes</li>
-              </ul>
-              <p class="before-q">"¿Y ahora qué hago con esto?"</p>
             </div>
-            <div class="arrow" aria-hidden="true">→</div>
-            <div class="compare-col after reveal">
-              <h3>Con tu socio</h3>
-              <ol>
-                <li>
-                  Escribile hoy a las 3 personas con el pedido sin pagar
-                  <span>Te dejamos el mensaje listo para copiar.</span>
-                </li>
-                <li>
-                  Mandales un cupón a 12 clientes que no volvieron
-                  <span>Bajás la lista con un clic.</span>
-                </li>
-                <li>
-                  Publicá el combo mate + bombilla
-                  <span>El texto para redes ya está escrito.</span>
-                </li>
-              </ol>
+            <div class="fold-item tone-blue">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span
+                    ><small>Clientes para recuperar</small>Bajá la lista y
+                    mandales un cupón para que vuelvan</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <div class="fold-body">
+                    Ya te compraron y conocen tu tienda, pero hace más de 45
+                    días que no pasan.
+                    <p class="message">
+                      ¡Hola! Hace un tiempito que no pasás por la tienda y te
+                      extrañamos. Te dejamos un descuento especial para tu
+                      próxima compra.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="fold-item tone-accent">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span
+                    ><small>Idea de combo</small>Ofrecé el mate y la bombilla
+                    juntos como pack</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <div class="fold-body">
+                    La mayoría de quienes llevan el mate también se llevan la
+                    bombilla.
+                    <p class="message">
+                      ¡Armamos un combo para vos! Mate + bombilla juntos,
+                      listos para llevar. Escribinos y te lo reservamos.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="fold-item tone-pink">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span
+                    ><small>Productos quietos</small>Sumá la yerbera a un combo
+                    con tu producto más vendido</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <div class="fold-body">
+                    No se vendió en el último mes. Así la movés sin bajarle el
+                    precio.
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="block">
-        <div class="wrap">
-          <div class="benefits">
-            <div class="benefit reveal">
-              <h3>Menos tiempo mirando, más tiempo vendiendo</h3>
-              <p>Entrás, ves tus 3 pasos del día y te ponés a trabajar.</p>
-            </div>
-            <div class="benefit reveal">
-              <h3>Todo listo para usar</h3>
-              <p>
-                Listas de clientes para bajar y mensajes para copiar y pegar en
-                WhatsApp o en redes.
-              </p>
-            </div>
-            <div class="benefit reveal">
-              <h3>Vos decidís</h3>
-              <p>
-                Tu socio sugiere; nada se manda ni se cambia en tu tienda sin
-                que lo hagas vos.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="block alt" id="preguntas">
-        <div class="wrap">
-          <div class="block-head reveal">
+      <section class="block" id="preguntas">
+        <div class="wrap split">
+          <div class="split-head reveal">
             <h2>Preguntas frecuentes</h2>
           </div>
-          <div class="faq">
-            <details>
-              <summary>¿Necesito saber de datos o de planillas?</summary>
-              <p>
-                No. Tu socio hace la parte de mirar los números y te muestra
-                directamente qué hacer, con un botón para cada paso.
-              </p>
-            </details>
-            <details>
-              <summary>¿Manda mensajes o cambia cosas en mi tienda solo?</summary>
-              <p>
-                No. Te sugiere qué hacer y te deja todo listo (la lista de
-                clientes, el mensaje para copiar), pero la acción la hacés vos
-                cuando quieras.
-              </p>
-            </details>
-            <details>
-              <summary>¿Cada cuánto se actualizan las ideas?</summary>
-              <p>
-                Cada vez que tocás "Actualizar ventas" y "Actualizar consejos"
-                en tu panel. Lo ideal es hacerlo una vez por día, a la mañana.
-              </p>
-            </details>
-            <details>
-              <summary>¿Qué gano si lo uso hoy?</summary>
-              <p>
-                En pocos minutos podés recuperar pedidos que quedaron sin
-                pagar, invitar a volver a clientes que ya te conocen y armar un
-                combo con lo que más se vende.
-              </p>
-            </details>
+          <div class="reveal" data-folds>
+            <div class="fold-item">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span>¿Necesito saber de datos o de planillas?</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <p class="fold-body">
+                    No. Tu socio hace la parte de mirar los números y te
+                    muestra directamente qué hacer, con un botón para cada
+                    paso.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="fold-item">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span>¿Manda mensajes o cambia cosas en mi tienda solo?</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <p class="fold-body">
+                    No. Te sugiere qué hacer y te deja todo listo (la lista de
+                    clientes, el mensaje para copiar), pero la acción la hacés
+                    vos cuando quieras.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="fold-item">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span>¿Cada cuánto se actualizan las ideas?</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <p class="fold-body">
+                    Cada vez que tocás "Actualizar ventas" y "Actualizar
+                    consejos" en tu panel. Lo ideal es hacerlo una vez por día,
+                    a la mañana.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="fold-item">
+              <h3>
+                <button class="fold-btn" type="button" aria-expanded="false">
+                  <span>¿Qué gano si lo uso hoy?</span
+                  ><span class="chev" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="fold">
+                <div>
+                  <p class="fold-body">
+                    En pocos minutos podés recuperar pedidos que quedaron sin
+                    pagar, invitar a volver a clientes que ya te conocen y
+                    armar un combo con lo que más se vende.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -991,21 +1087,41 @@
       <section class="final">
         <div class="wrap">
           <div class="final-box reveal">
-            <h2>Tu plan de hoy ya te está esperando</h2>
-            <p>Entrá, hacé el primer paso y fijate cómo responde tu tienda.</p>
+            <div>
+              <h2>Tu plan de hoy ya te está esperando</h2>
+              <p class="lead">
+                Entrá, hacé el primer paso y fijate cómo responde tu tienda.
+              </p>
+            </div>
             <a class="btn js-panel-link" href="/app">Ver mi plan de hoy</a>
           </div>
         </div>
       </section>
+      <footer>
+        <div class="wrap">
+          <div>
+            <a class="logo js-home-link" href="/inicio">tu socio</a>
+            <p>Ideas simples para vender más con tu Tiendanube.</p>
+          </div>
+          <nav aria-label="Enlaces del pie">
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#preguntas">Preguntas</a>
+            <a class="js-panel-link" href="/app">Ir a mi panel</a>
+          </nav>
+        </div>
+      </footer>
     </main>
-
-    <footer>tu socio · Ideas simples para vender más con tu Tiendanube</footer>
+    </div>
+    </div>
 
     <script>
       // Si la landing se abre con ?store_id=..., el panel abre esa tienda.
       const search = window.location.search;
       document.querySelectorAll(".js-panel-link").forEach((a) => {
         a.href = "/app" + search;
+      });
+      document.querySelectorAll(".js-home-link").forEach((a) => {
+        a.href = "/inicio" + search;
       });
 
       // Aparición suave una sola vez por elemento.
@@ -1019,12 +1135,247 @@
               io.unobserve(entry.target);
             });
           },
-          { threshold: 0.12 },
+          { threshold: 0.1, rootMargin: "0px 0px -6% 0px" },
         );
         revealEls.forEach((el) => io.observe(el));
       } else {
         revealEls.forEach((el) => el.classList.add("is-visible"));
       }
+
+      // La línea de puntos espera a estar bien a la vista para empezar a bajar.
+      const path = document.querySelector("[data-reveal]");
+      if ("IntersectionObserver" in window) {
+        const pathIo = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return;
+            path.classList.add("is-visible");
+            pathIo.disconnect();
+          },
+          { threshold: 0.45 },
+        );
+        pathIo.observe(path);
+      } else {
+        path.classList.add("is-visible");
+      }
+
+      // La portada queda fija mientras lo demás la va pisando, y se oscurece
+      // de a poco. Si es más alta que la pantalla, primero se ve entera.
+      const stack = document.getElementById("stack");
+      const cover = document.getElementById("cover");
+      const sheet = document.getElementById("sheet");
+      let ticking = false;
+
+      function updateCover() {
+        ticking = false;
+        const room = Math.min(window.innerHeight, cover.offsetHeight);
+        const left = sheet.getBoundingClientRect().top / room;
+        const start = Math.min(1, (cover.offsetHeight - 36) / room);
+        const shade = Math.min(1, Math.max(0, 1 - left / start)) * 0.62;
+        stack.style.setProperty("--shade", shade.toFixed(3));
+      }
+
+      function fitCover() {
+        const top = Math.min(0, window.innerHeight - cover.offsetHeight);
+        stack.style.setProperty("--cover-top", `${top}px`);
+        updateCover();
+      }
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(updateCover);
+        },
+        { passive: true },
+      );
+      window.addEventListener("resize", fitCover);
+      if (document.fonts) document.fonts.ready.then(fitCover);
+      fitCover();
+
+      // Con teclado, volver a la portada la trae de nuevo a la vista.
+      cover.addEventListener("focusin", (ev) => {
+        if (ev.target.matches(":focus-visible")) window.scrollTo(0, 0);
+      });
+
+      // Desplegables: se abre uno por vez en cada grupo.
+      document.querySelectorAll("[data-folds]").forEach((group) => {
+        group.addEventListener("click", (ev) => {
+          const btn = ev.target.closest(".fold-btn");
+          if (!btn) return;
+          const item = btn.closest(".fold-item");
+          const open = !item.classList.contains("is-open");
+          group.querySelectorAll(".fold-item").forEach((el) => {
+            const on = el === item && open;
+            el.classList.toggle("is-open", on);
+            el.querySelector(".fold-btn").setAttribute("aria-expanded", on);
+          });
+        });
+      });
+
+      /* ---------- Bajar con arrastre ---------- */
+
+      // Con la rueda, la página va detrás del movimiento y frena de a poco.
+      // El dedo, el teclado y la barra lateral usan el movimiento de siempre.
+      (function setupDrag() {
+        const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let current = 0;
+        let goal = 0;
+        let last = 0;
+        let frame = 0;
+
+        function stop() {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+
+        function step(now) {
+          // Si algo más movió la página, no peleamos.
+          if (Math.abs(window.scrollY - current) > 3) return stop();
+          const dt = Math.min(50, Math.max(0, now - last));
+          last = now;
+          current += (goal - current) * (1 - Math.exp(-dt / 170));
+          if (Math.abs(goal - current) < 0.5) current = goal;
+          window.scrollTo({ top: current, behavior: "instant" });
+          frame = current === goal ? 0 : requestAnimationFrame(step);
+        }
+
+        window.addEventListener(
+          "wheel",
+          (ev) => {
+            if (!mouse.matches || calm.matches) return;
+            // Ctrl + rueda agranda la página; hacia los costados no tocamos.
+            if (ev.ctrlKey || ev.shiftKey) return;
+            if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+            ev.preventDefault();
+            const unit = [1, 36, window.innerHeight * 0.9][ev.deltaMode];
+            const max =
+              document.documentElement.scrollHeight - window.innerHeight;
+            if (!frame) {
+              current = goal = window.scrollY;
+              last = performance.now();
+              frame = requestAnimationFrame(step);
+            }
+            goal = Math.min(max, Math.max(0, goal + ev.deltaY * unit));
+          },
+          { passive: false },
+        );
+        window.addEventListener("pointerdown", stop);
+        window.addEventListener("keydown", stop);
+      })();
+
+      /* ---------- Gota de agua ---------- */
+
+      // Es una copia de la página, apenas agrandada y recortada en un círculo. La
+      // copia no recibe clics, foco ni la leen los lectores de pantalla.
+      (function setupLens() {
+        const ZOOM = 1.1;
+        const SIZE = 42;
+        const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const page = document.querySelector(".page");
+        let lens = null;
+        let copy = null;
+        let pinned = []; // partes que quedan fijas al bajar: [original, copia]
+        let twin = null; // cada parte de la página con su par en la copia
+        let hovered = null;
+        let target = null;
+        let pos = null;
+        let frame = 0;
+
+        const allowed = () => mouse.matches && !calm.matches;
+
+        function build() {
+          lens = document.createElement("div");
+          lens.className = "lens";
+          lens.setAttribute("aria-hidden", "true");
+          lens.inert = true;
+          const glass = document.createElement("div");
+          glass.className = "lens-glass";
+          copy = page.cloneNode(true);
+          const from = [...page.querySelectorAll("*")];
+          const to = [...copy.querySelectorAll("*")];
+          twin = new Map(from.map((el, i) => [el, to[i]]));
+          to.forEach((el) => el.removeAttribute("id"));
+          pinned = from
+            .filter((el) => el.matches(".cover, .split-head"))
+            .map((el) => [el, twin.get(el)]);
+          glass.append(copy);
+          lens.append(glass);
+          document.body.append(lens);
+
+          // Lo que se abre o aparece en la página también cambia en la gota.
+          new MutationObserver((list) => {
+            list.forEach(({ target: el, attributeName }) => {
+              const other = twin.get(el);
+              if (other)
+                other.setAttribute(attributeName, el.getAttribute(attributeName) || "");
+            });
+            wake();
+          }).observe(page, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["class", "style"],
+          });
+        }
+
+        function draw() {
+          frame = 0;
+          if (!target || !lens) return;
+          const dx = target.x - pos.x;
+          const dy = target.y - pos.y;
+          pos.x += dx * 0.3;
+          pos.y += dy * 0.3;
+          const settled =
+            Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) < 0.4;
+          if (settled) pos = { ...target };
+
+          const box = page.getBoundingClientRect();
+          pinned.forEach(([el, other]) => {
+            other.style.top = `${el.offsetTop}px`;
+          });
+          copy.style.width = `${box.width}px`;
+          const x = SIZE / 2 - (pos.x - box.left) * ZOOM;
+          const y = SIZE / 2 - (pos.y - box.top) * ZOOM;
+          copy.style.transform = `translate(${x}px, ${y}px) scale(${ZOOM})`;
+          // Al moverse se estira un poquito, como agua, y vuelve a ser redonda.
+          const pull = settled ? 0 : Math.min(0.16, Math.hypot(dx, dy) / 500);
+          const angle = Math.atan2(dy, dx);
+          lens.style.transform = `translate(${pos.x - SIZE / 2}px, ${pos.y - SIZE / 2}px) rotate(${angle}rad) scale(${1 + pull}, ${1 - pull}) rotate(${-angle}rad)`;
+          if (!settled) wake();
+        }
+
+        function wake() {
+          if (!frame) frame = requestAnimationFrame(draw);
+        }
+
+        function hide() {
+          target = null;
+          if (lens) lens.classList.remove("on");
+        }
+
+        window.addEventListener("pointermove", (ev) => {
+          if (ev.pointerType !== "mouse" || !allowed()) return hide();
+          if (!lens) build();
+          // Al entrar, la gota aparece en el puntero en vez de cruzar la página.
+          if (!target) pos = { x: ev.clientX, y: ev.clientY };
+          target = { x: ev.clientX, y: ev.clientY };
+          lens.classList.add("on");
+          const link = twin.get(ev.target.closest("a, button"));
+          if (link !== hovered) {
+            if (hovered) hovered.removeAttribute("data-hover");
+            if (link) link.setAttribute("data-hover", "");
+            hovered = link;
+          }
+          wake();
+        });
+        window.addEventListener("scroll", wake, { passive: true });
+        window.addEventListener("resize", wake);
+        document.documentElement.addEventListener("pointerleave", hide);
+        mouse.addEventListener("change", hide);
+        calm.addEventListener("change", hide);
+      })();
     </script>
   </body>
 </html>

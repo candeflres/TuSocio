@@ -416,6 +416,72 @@ def get_products_performance(store_id: str, db: Session) -> dict:
     return {"stars": stars, "dormant": dormant}
 
 
+# Las fechas se guardan en UTC; el mes se corta con la hora de Argentina.
+AR_OFFSET = timedelta(hours=-3)
+
+
+def get_month_summary(store_id: str, db: Session) -> dict:
+    """Ventas pagas del mes, los mismos días del mes pasado, lo más vendido
+    y las ventas de cada uno de los últimos 30 días."""
+    now = _utc_now_naive()
+    ar_now = now + AR_OFFSET
+    ar_month = ar_now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    ar_previous = (ar_month - timedelta(days=1)).replace(day=1)
+
+    month_start = ar_month - AR_OFFSET
+    previous_start = ar_previous - AR_OFFSET
+    previous_end = min(previous_start + (now - month_start), month_start)
+    first_day = ar_now.date() - timedelta(days=29)
+    chart_start = datetime.combine(first_day, datetime.min.time()) - AR_OFFSET
+
+    orders = (
+        db.query(models.Order)
+        .filter(
+            models.Order.store_id == store_id,
+            models.Order.created_at_tn >= min(previous_start, chart_start),
+        )
+        .all()
+    )
+    paid = [o for o in orders if is_paid(o)]
+    current = [o for o in paid if o.created_at_tn >= month_start]
+    previous = [o for o in paid if previous_start <= o.created_at_tn < previous_end]
+
+    daily = {first_day + timedelta(days=i): 0.0 for i in range(30)}
+    for o in paid:
+        day = (o.created_at_tn + AR_OFFSET).date()
+        if day in daily:
+            daily[day] += float(o.total or 0)
+
+    order_ids = [o.id for o in current]
+    items = (
+        db.query(models.OrderItem)
+        .filter(models.OrderItem.order_id.in_(order_ids))
+        .all()
+        if order_ids
+        else []
+    )
+    units: Counter[str] = Counter()
+    names: dict[str, str] = {}
+    for it in items:
+        pid = str(it.tiendanube_product_id)
+        units[pid] += int(it.quantity or 1)
+        names[pid] = it.product_name
+
+    return {
+        "month": ar_month.month,
+        "previous_month": ar_previous.month,
+        "month_sales": sum(float(o.total or 0) for o in current),
+        "previous_month_sales": sum(float(o.total or 0) for o in previous),
+        "top_products": [
+            {"name": names[pid], "units_sold": qty}
+            for pid, qty in units.most_common(3)
+        ],
+        "daily_sales": [
+            {"date": day.isoformat(), "total": total} for day, total in daily.items()
+        ],
+    }
+
+
 def get_inactive_customers(store_id: str, db: Session, days: int = 45) -> list[dict]:
     """Filtra compradores cuya última compra fue hace más de `days` días."""
     now = _utc_now_naive()

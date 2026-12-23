@@ -214,6 +214,11 @@ def get_products_performance(store_id: str, db: Session = Depends(get_db)):
     return {"store_id": store_id, **data}
 
 
+@app.get("/summary/{store_id}")
+def get_month_summary(store_id: str, db: Session = Depends(get_db)):
+    return {"store_id": store_id, **analytics.get_month_summary(store_id, db)}
+
+
 @app.get("/customers/{store_id}/inactive")
 def get_inactive_customers(store_id: str, days: int = 45, db: Session = Depends(get_db)):
     customers = analytics.get_inactive_customers(store_id, db, days=days)
